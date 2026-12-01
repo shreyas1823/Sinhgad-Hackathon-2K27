@@ -90,6 +90,7 @@ function EnergyPresentation({ motion }: { motion: EnergyCameraMotion }) {
 
 export default function EnergySection() {
   const section = useRef<HTMLElement>(null)
+  const railFillRef = useRef<HTMLSpanElement>(null)
   const [cameraMotion] = useState(createEnergyCameraMotion)
   const activeRef = useRef(0)
   const [activeChapter, setActiveChapter] = useState(0)
@@ -99,7 +100,8 @@ export default function EnergySection() {
     const sequence = root?.querySelector<HTMLElement>('.energy-sequence')
     const track = root?.querySelector<HTMLElement>('.energy-chapters')
     const panels = root?.querySelectorAll<HTMLElement>('.energy-chapter')
-    if (!root || !sequence || !track || !panels?.length) return
+    const copies = root?.querySelectorAll<HTMLElement>('.energy-chapter-copy')
+    if (!root || !sequence || !track || !panels?.length || !copies?.length) return
 
     const selectChapter = (index: number) => {
       const next = Math.max(0, Math.min(chapters.length - 1, index))
@@ -112,6 +114,11 @@ export default function EnergySection() {
     }
     const setCameraMode = (mode: CameraMode) => {
       cameraMotion.setMode(mode)
+    }
+    const updateRail = (progress: number) => {
+      if (railFillRef.current) {
+        railFillRef.current.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`
+      }
     }
     const media = gsap.matchMedia()
     media.add({ desktop: '(min-width: 900px)', tablet: '(min-width: 601px) and (max-width: 899px)', motion: '(prefers-reduced-motion: no-preference)' }, (context) => {
@@ -130,15 +137,45 @@ export default function EnergySection() {
             refreshPriority: -1,
             onUpdate: (self) => {
               setCameraProgress(self.progress)
+              updateRail(self.progress)
               selectChapter(Math.round(self.progress * (chapters.length - 1)))
             },
           },
         })
-        timeline.to(track, { yPercent: -80, ease: 'none', duration: 1 })
+        timeline.to(track, { yPercent: -80, ease: 'none', duration: 1 }, 0)
+
+        // Synchronized per-chapter fade & subtle vertical settle across local 0..1 progress
+        const isDesktop = Boolean(context.conditions.desktop)
+        const inLead = isDesktop ? 0.11 : 0.065
+        const inOffsetY = isDesktop ? 22 : 10
+        const outStart = isDesktop ? 0.08 : 0.045
+        const outDuration = isDesktop ? 0.1 : 0.065
+        const outOffsetY = isDesktop ? -18 : -8
+        const step = 1 / (chapters.length - 1)
+        copies.forEach((copy, index) => {
+          const center = index * step
+          if (index > 0) {
+            gsap.set(copy, { opacity: 0, y: inOffsetY })
+            timeline.to(
+              copy,
+              { opacity: 1, y: 0, ease: 'power2.out', duration: inLead },
+              Math.max(0, center - inLead),
+            )
+          }
+          if (index < copies.length - 1) {
+            timeline.to(
+              copy,
+              { opacity: 0, y: outOffsetY, ease: 'power2.in', duration: outDuration },
+              center + outStart,
+            )
+          }
+        })
+
         const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh())
         return () => {
           cancelAnimationFrame(refreshFrame)
           root.classList.remove('energy-section--cinematic')
+          updateRail(0)
         }
       }
 
@@ -188,9 +225,12 @@ export default function EnergySection() {
 
       <div className="energy-sequence">
         <EnergyPresentation motion={cameraMotion} />
-        <p className="energy-progress" aria-label={`Chapter ${activeChapter + 1} of ${chapters.length}: ${chapters[activeChapter].title}`}>
+        <div className="energy-progress" aria-label={`Chapter ${activeChapter + 1} of ${chapters.length}: ${chapters[activeChapter].title}`}>
           <span aria-hidden="true">{String(activeChapter + 1).padStart(2, '0')} / 05</span>
-        </p>
+          <span className="energy-progress-rail" aria-hidden="true">
+            <span ref={railFillRef} className="energy-progress-fill" />
+          </span>
+        </div>
         <div className="energy-chapters">
           {chapters.map((chapter, index) => (
             <article className={`energy-chapter energy-chapter--${chapter.side}`} key={chapter.title} aria-labelledby={`energy-chapter-${index + 1}`}>
