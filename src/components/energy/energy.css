@@ -38,11 +38,11 @@
 .energy-presentation {
   position: sticky;
   z-index: 0;
-  top: 15svh;
-  width: min(35%, 500px);
-  height: 70svh;
+  top: 13svh;
+  width: min(68%, 820px);
+  height: 74svh;
   min-height: 450px;
-  margin: 0 auto max(-70svh, -450px);
+  margin: 0 auto max(-74svh, -450px);
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -55,12 +55,17 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid rgba(135, 165, 239, .15);
-  background: radial-gradient(ellipse at center, rgba(91, 105, 193, .08), transparent 70%);
+  border: 0;
+  background: transparent;
 }
 
 .energy-presentation p { max-width: 215px; color: #aab8d4; font-size: 12px; line-height: 1.7; text-align: center; }
-.energy-scene { position: absolute; inset: 0; }
+.energy-scene {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 58%, transparent 100%);
+}
 .energy-presentation .energy-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: auto; padding: 30px; background: #080b12; }
 .energy-chapters { position: relative; z-index: 1; }
 .energy-chapter { min-height: 70svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 35%) minmax(0, 1fr); align-items: center; }
@@ -76,18 +81,18 @@
 
 /* The class is added only while the matching scroll timeline owns this stage. */
 .energy-section--cinematic .energy-sequence { height: 100svh; overflow: hidden; }
-.energy-section--cinematic .energy-presentation { position: absolute; top: 15%; left: 50%; width: min(35%, 500px); height: 70%; min-height: 0; margin: 0; transform: translateX(-50%); }
+.energy-section--cinematic .energy-presentation { position: absolute; top: 0; left: 0; width: 100%; height: 100%; min-height: 0; margin: 0; transform: none; }
 .energy-section--cinematic .energy-chapters { height: 500%; }
 .energy-section--cinematic .energy-chapter { height: 20%; min-height: 0; }
 .energy-section--cinematic .energy-progress { display: block; position: absolute; z-index: 2; bottom: 7%; left: 0; color: #a8c8ff; font-size: 11px; font-weight: 700; letter-spacing: .22em; }
 
 @media (max-width: 899px) {
-  .energy-presentation { position: relative; top: auto; width: min(100%, 560px); height: clamp(290px, 52vw, 500px); min-height: 0; margin-bottom: 45px; }
+  .energy-presentation { position: relative; top: auto; width: 100%; height: clamp(360px, 64vw, 560px); min-height: 0; margin-bottom: 45px; }
   .energy-chapter { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: clamp(48px, 8vw, 85px); }
   .energy-chapter--right .energy-chapter-copy { grid-column: 2; }
   .energy-chapter-copy { width: min(100%, 355px); }
-  .energy-section--cinematic .energy-presentation { top: 6%; width: min(100%, 560px); height: 45%; }
-  .energy-section--cinematic .energy-chapter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; padding-block: 0 7svh; }
+  .energy-section--cinematic .energy-presentation { top: 2%; left: 0; width: 100%; height: 64%; transform: none; }
+  .energy-section--cinematic .energy-chapter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; padding-block: 0 6svh; }
   .energy-section--cinematic .energy-chapter-copy { padding-block: 0; }
   .energy-section--cinematic .energy-progress { bottom: 3%; }
 }
@@ -96,7 +101,7 @@
   .energy-section { padding-block: 95px; }
   .energy-intro { margin-bottom: 40px; text-align: left; }
   .energy-intro > p:last-child { margin-left: 0; }
-  .energy-presentation { height: min(72vw, 320px); margin-bottom: 18px; }
+  .energy-presentation { height: min(86vw, 390px); margin-bottom: 18px; }
   .energy-chapter { display: block; padding-block: 47px; border-top: 1px solid rgba(139, 174, 255, .14); }
   .energy-chapter-copy { width: 100%; padding: 0; }
   .energy-chapter h3 { font-size: clamp(46px, 12vw, 62px); }

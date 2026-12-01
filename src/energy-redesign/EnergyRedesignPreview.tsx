@@ -7,6 +7,7 @@ import {
   BufferGeometry,
   CatmullRomCurve3,
   Color,
+  DirectionalLight,
   DoubleSide,
   Float32BufferAttribute,
   Group,
@@ -637,9 +638,9 @@ function EnergyHeroRig({
   const gltf = useGLTF(MODEL_URL)
   const heroGroupRef = useRef<Group>(null)
   const coreLightRef = useRef<PointLight>(null)
-  const keyLightRef = useRef<THREE.DirectionalLight>(null)
-  const rimLightRef = useRef<THREE.DirectionalLight>(null)
-  const fillLightRef = useRef<THREE.DirectionalLight>(null)
+  const keyLightRef = useRef<DirectionalLight>(null)
+  const rimLightRef = useRef<DirectionalLight>(null)
+  const fillLightRef = useRef<DirectionalLight>(null)
   const emissiveMatRef = useRef<MeshStandardMaterial | null>(null)
   const glassMatRef = useRef<MeshStandardMaterial | null>(null)
   const mothsNodeRef = useRef<Object3D | null>(null)
