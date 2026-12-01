@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import ErrorBoundary from './ErrorBoundary'
 import './hero-globe.css'
 
 const GlobeScene = lazy(() => import('./globe/GlobeScene'))
@@ -56,9 +57,11 @@ export default function HeroGlobe() {
           Interactive globe unavailable: this browser does not support WebGL.
         </div>
       ) : (
-        <Suspense fallback={<div className="h-full w-full" />}>
-          <GlobeScene reducedMotion={Boolean(reducedMotion)} renderContinuously={renderContinuously} />
-        </Suspense>
+        <ErrorBoundary fallback={<div className="globe-fallback flex h-full items-center justify-center rounded-full border border-cyan-400/20 bg-surface/40 p-8 text-center text-sm text-muted">Interactive globe unavailable. The rest of the site remains available.</div>}>
+          <Suspense fallback={<div className="h-full w-full" />}>
+            <GlobeScene reducedMotion={Boolean(reducedMotion)} renderContinuously={renderContinuously} />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   )

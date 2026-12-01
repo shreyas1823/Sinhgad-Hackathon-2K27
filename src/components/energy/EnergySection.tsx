@@ -1,0 +1,209 @@
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+import ErrorBoundary from '../ErrorBoundary'
+import { createEnergyCameraMotion } from './EnergyCameraMotion'
+import type { CameraMode, EnergyCameraMotion } from './EnergyCameraMotion'
+import './energy.css'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
+
+const EnergyScene = lazy(() => import('./EnergyScene'))
+
+const chapters = [
+  {
+    title: 'Awakening',
+    line: 'A spark finds its place.',
+    detail: 'In the quiet before an idea takes shape, a single point of energy begins to glow.',
+    side: 'left',
+  },
+  {
+    title: 'Formation',
+    line: 'Fragments find a direction.',
+    detail: 'Separate pieces gather around a shared centre. What felt distant begins to connect.',
+    side: 'right',
+  },
+  {
+    title: 'Energy',
+    line: 'Possibility becomes power.',
+    detail: 'The centre grows brighter. Momentum builds as each new perspective adds to the whole.',
+    side: 'left',
+  },
+  {
+    title: 'Connection',
+    line: 'Ideas move together.',
+    detail: 'One current reaches another. A network of thought takes shape through collaboration.',
+    side: 'right',
+  },
+  {
+    title: 'Release',
+    line: 'What comes next is ours to make.',
+    detail: 'Energy moves beyond its source, carrying a new idea into the world.',
+    side: 'left',
+  },
+] as const
+
+function supportsWebGL() {
+  try {
+    return Boolean(document.createElement('canvas').getContext('webgl2'))
+  } catch {
+    return false
+  }
+}
+
+function EnergyPresentation({ motion }: { motion: EnergyCameraMotion }) {
+  const container = useRef<HTMLDivElement>(null)
+  const [canRender] = useState(supportsWebGL)
+  const [shouldLoad, setShouldLoad] = useState(false)
+  const [ready, setReady] = useState(false)
+  const handleReady = useCallback(() => setReady(true), [])
+
+  useEffect(() => {
+    const element = container.current
+    if (!element || !canRender) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShouldLoad(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '600px 0px' })
+    observer.observe(element.closest('.energy-section') ?? element)
+    return () => observer.disconnect()
+  }, [canRender])
+
+  return (
+    <div ref={container} className="energy-presentation" aria-label="Energy 3D presentation">
+      <div className="energy-presentation-inner">
+        {!canRender ? <p>3D view unavailable in this browser. Explore the five chapters alongside this space.</p> : shouldLoad ? (
+          <ErrorBoundary fallback={<p role="alert">3D view unavailable. Explore the five chapters alongside this space.</p>}>
+            <Suspense fallback={null}>
+              <div className="energy-scene" aria-hidden="true"><EnergyScene onReady={handleReady} motion={motion} /></div>
+            </Suspense>
+            {!ready && <p className="energy-loading" role="status">Loading the Energy presentation…</p>}
+          </ErrorBoundary>
+        ) : <p className="energy-loading" role="status">Energy presentation will load as you approach.</p>}
+      </div>
+    </div>
+  )
+}
+
+export default function EnergySection() {
+  const section = useRef<HTMLElement>(null)
+  const [cameraMotion] = useState(createEnergyCameraMotion)
+  const activeRef = useRef(0)
+  const [activeChapter, setActiveChapter] = useState(0)
+
+  useGSAP(() => {
+    const root = section.current
+    const sequence = root?.querySelector<HTMLElement>('.energy-sequence')
+    const track = root?.querySelector<HTMLElement>('.energy-chapters')
+    const panels = root?.querySelectorAll<HTMLElement>('.energy-chapter')
+    if (!root || !sequence || !track || !panels?.length) return
+
+    const selectChapter = (index: number) => {
+      const next = Math.max(0, Math.min(chapters.length - 1, index))
+      if (next === activeRef.current) return
+      activeRef.current = next
+      setActiveChapter(next)
+    }
+    const setCameraProgress = (progress: number) => {
+      cameraMotion.setProgress(progress)
+    }
+    const setCameraMode = (mode: CameraMode) => {
+      cameraMotion.setMode(mode)
+    }
+    const media = gsap.matchMedia()
+    media.add({ desktop: '(min-width: 900px)', tablet: '(min-width: 601px) and (max-width: 899px)', motion: '(prefers-reduced-motion: no-preference)' }, (context) => {
+      if (context.conditions?.motion && (context.conditions.desktop || context.conditions.tablet)) {
+        setCameraMode(context.conditions.desktop ? 'desktop' : 'tablet')
+        root.classList.add('energy-section--cinematic')
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: sequence,
+            start: 'top top',
+            end: () => `+=${window.innerHeight * (context.conditions?.desktop ? 4 : 2.4)}`,
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            refreshPriority: -1,
+            onUpdate: (self) => {
+              setCameraProgress(self.progress)
+              selectChapter(Math.round(self.progress * (chapters.length - 1)))
+            },
+          },
+        })
+        timeline.to(track, { yPercent: -80, ease: 'none', duration: 1 })
+        const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh())
+        return () => {
+          cancelAnimationFrame(refreshFrame)
+          root.classList.remove('energy-section--cinematic')
+        }
+      }
+
+      // Natural scrolling retains every chapter when pinning is unavailable or reduced.
+      const reduced = !context.conditions?.motion
+      setCameraMode(reduced ? 'reduced' : 'mobile')
+      let frame = 0
+      const update = () => {
+        frame = 0
+        const midpoint = window.innerHeight / 2
+        let nearest = 0
+        let distance = Infinity
+        panels.forEach((panel, index) => {
+          const bounds = panel.getBoundingClientRect()
+          const gap = Math.abs((bounds.top + bounds.bottom) / 2 - midpoint)
+          if (gap < distance) { distance = gap; nearest = index }
+        })
+        selectChapter(nearest)
+        if (!reduced) {
+          const first = panels[0].getBoundingClientRect()
+          const last = panels[panels.length - 1].getBoundingClientRect()
+          const firstCenter = (first.top + first.bottom) / 2
+          const lastCenter = (last.top + last.bottom) / 2
+          setCameraProgress(Math.max(0, Math.min(1, (midpoint - firstCenter) / (lastCenter - firstCenter))))
+        }
+      }
+      const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+      window.addEventListener('scroll', schedule, { passive: true })
+      window.addEventListener('resize', schedule)
+      schedule()
+      return () => {
+        window.removeEventListener('scroll', schedule)
+        window.removeEventListener('resize', schedule)
+        if (frame) cancelAnimationFrame(frame)
+      }
+    })
+    return () => media.revert()
+  }, { scope: section })
+
+  return (
+    <section ref={section} className="energy-section" id="energy" aria-labelledby="energy-title">
+      <div className="energy-intro">
+        <p className="section-label">Energy / A story in five movements</p>
+        <h2 id="energy-title">Where ideas <em>take form.</em></h2>
+        <p>From the first spark to a shared force, follow the movement of an idea becoming something more.</p>
+      </div>
+
+      <div className="energy-sequence">
+        <EnergyPresentation motion={cameraMotion} />
+        <p className="energy-progress" aria-label={`Chapter ${activeChapter + 1} of ${chapters.length}: ${chapters[activeChapter].title}`}>
+          <span aria-hidden="true">{String(activeChapter + 1).padStart(2, '0')} / 05</span>
+        </p>
+        <div className="energy-chapters">
+          {chapters.map((chapter, index) => (
+            <article className={`energy-chapter energy-chapter--${chapter.side}`} key={chapter.title} aria-labelledby={`energy-chapter-${index + 1}`}>
+              <div className="energy-chapter-copy">
+                <p className="energy-chapter-index">{String(index + 1).padStart(2, '0')} <span>/ 05</span></p>
+                <h3 id={`energy-chapter-${index + 1}`}>{chapter.title}</h3>
+                <p className="energy-chapter-line">{chapter.line}</p>
+                <p className="energy-chapter-detail">{chapter.detail}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

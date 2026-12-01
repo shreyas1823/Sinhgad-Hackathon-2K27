@@ -9,6 +9,7 @@ import HeroGlobe from '../components/HeroGlobe'
 import MagneticCursor from '../components/MagneticCursor'
 import HeroDotGrid from '../components/HeroDotGrid'
 import TracksSection from '../components/TracksSection'
+import EnergySection from '../components/energy/EnergySection'
 import ScheduleSection from '../components/ScheduleSection'
 import PrizesSection from '../components/PrizesSection'
 import SponsorsSection from '../components/SponsorsSection'
@@ -310,6 +311,7 @@ function App() {
         <div className="story-panels">{story.map((item) => <article className="story-panel" key={item.number}><span className="story-number">{item.number} / 03</span><h3>{item.word}</h3><p>{item.detail}</p></article>)}</div>
         <div className="story-progress" aria-hidden="true"><span /><span /><span /></div>
       </section>
+      <EnergySection />
       <TracksSection />
       <ScheduleSection />
       <PrizesSection />
