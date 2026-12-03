@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -9,35 +9,126 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 export default function ScheduleSection() {
   const section = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    if (window.location.hash !== '#schedule') return
-    const frame = requestAnimationFrame(() => section.current?.scrollIntoView({ behavior: 'instant' }))
-    return () => cancelAnimationFrame(frame)
-  }, [])
-
   useGSAP(() => {
+    const root = section.current
+    if (!root) return
+
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.schedule-intro > *', {
-        y: 22, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power2.out',
-        scrollTrigger: { trigger: '.schedule-intro', start: 'top 82%', once: true },
-      })
-      gsap.from('.schedule-round-one', {
-        y: 28, opacity: 0, duration: 0.8, ease: 'power2.out',
-        scrollTrigger: { trigger: '.schedule-round-one', start: 'top 88%', once: true },
-      })
-      gsap.fromTo('.schedule-line-progress', { scaleY: 0 }, {
-        scaleY: 1, ease: 'none',
-        scrollTrigger: { trigger: '.schedule-timeline', start: 'top 75%', end: 'bottom 65%', scrub: 0.5 },
-      })
-      if (schedule.round2Published) {
-        gsap.from('.schedule-round-two > *', {
-          y: 18, opacity: 0, duration: 0.65, stagger: 0.1, ease: 'power2.out',
-          scrollTrigger: { trigger: '.schedule-round-two', start: 'top 85%', once: true },
+      const introItems = gsap.utils.toArray<HTMLElement>('.schedule-intro > *', root)
+      const timeline = root.querySelector<HTMLElement>('.schedule-timeline')
+      const progressLine = root.querySelector<HTMLElement>('.schedule-line-progress')
+      const roundOne = root.querySelector<HTMLElement>('.schedule-round-one')
+      const results = root.querySelector<HTMLElement>('.schedule-results')
+      const roundTwoItems = schedule.round2Published
+        ? gsap.utils.toArray<HTMLElement>('.schedule-round-two > *', root)
+        : []
+
+      if (introItems.length) {
+        gsap.from(introItems, {
+          y: 20,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power2.out',
+          immediateRender: false,
+          onComplete: () => {
+            gsap.set(introItems, { clearProps: 'opacity,transform' })
+          },
+          scrollTrigger: {
+            trigger: root,
+            start: 'top 80%',
+            once: true,
+            invalidateOnRefresh: true,
+            refreshPriority: -1,
+          },
         })
       }
-      return () => undefined
+
+      if (roundOne) {
+        gsap.from(roundOne, {
+          y: 22,
+          opacity: 0,
+          duration: 0.7,
+          ease: 'power2.out',
+          immediateRender: false,
+          onComplete: () => {
+            gsap.set(roundOne, { clearProps: 'opacity,transform' })
+          },
+          scrollTrigger: {
+            trigger: roundOne,
+            start: 'top 86%',
+            once: true,
+            invalidateOnRefresh: true,
+            refreshPriority: -1,
+          },
+        })
+      }
+
+      if (results) {
+        gsap.from(results, {
+          y: 22,
+          opacity: 0,
+          duration: 0.7,
+          ease: 'power2.out',
+          immediateRender: false,
+          onComplete: () => {
+            gsap.set(results, { clearProps: 'opacity,transform' })
+          },
+          scrollTrigger: {
+            trigger: results,
+            start: 'top 88%',
+            once: true,
+            invalidateOnRefresh: true,
+            refreshPriority: -1,
+          },
+        })
+      }
+
+      if (timeline && progressLine) {
+        gsap.fromTo(
+          progressLine,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: timeline,
+              start: 'top 75%',
+              end: 'bottom 65%',
+              scrub: 0.5,
+              invalidateOnRefresh: true,
+              refreshPriority: -1,
+            },
+          },
+        )
+      }
+
+      if (roundTwoItems.length) {
+        gsap.from(roundTwoItems, {
+          y: 20,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power2.out',
+          immediateRender: false,
+          onComplete: () => {
+            gsap.set(roundTwoItems, { clearProps: 'opacity,transform' })
+          },
+          scrollTrigger: {
+            trigger: '.schedule-round-two',
+            start: 'top 86%',
+            once: true,
+            invalidateOnRefresh: true,
+            refreshPriority: -1,
+          },
+        })
+      }
+
+      const refreshId = requestAnimationFrame(() => ScrollTrigger.refresh())
+      return () => cancelAnimationFrame(refreshId)
     })
+
     return () => mm.revert()
   }, { scope: section })
 
@@ -53,7 +144,13 @@ export default function ScheduleSection() {
       <li className="schedule-stage schedule-round-one">
         <span className="schedule-marker" aria-hidden="true">01</span>
         <article className="schedule-card">
-          <div className="schedule-card-top"><span>01 / ONLINE ROUND</span><span>TENTATIVE</span></div>
+          <div className="schedule-card-top">
+            <span>01 / ONLINE ROUND</span>
+            <span className="schedule-status">
+              <span className="schedule-status-dot" aria-hidden="true" />
+              TENTATIVE
+            </span>
+          </div>
           <h3>{schedule.round1.title}</h3>
           <p className="schedule-date">{schedule.round1.date} <span>·</span> {schedule.round1.location}</p>
           <ol className="schedule-steps">{schedule.round1.steps.map((step) => <li key={step}>{step}</li>)}</ol>
@@ -70,7 +167,13 @@ export default function ScheduleSection() {
       {schedule.round2Published && <li className="schedule-stage schedule-round-two">
         <span className="schedule-marker" aria-hidden="true">03</span>
         <article className="schedule-card schedule-card-secondary">
-          <div className="schedule-card-top"><span>03 / ON-SITE HACKATHON</span><span>PUBLISHED</span></div>
+          <div className="schedule-card-top">
+            <span>03 / ON-SITE HACKATHON</span>
+            <span className="schedule-status schedule-status-published">
+              <span className="schedule-status-dot" aria-hidden="true" />
+              PUBLISHED
+            </span>
+          </div>
           <h3>{schedule.round2.title}</h3>
           <p className="schedule-date">{schedule.round2.date} <span>·</span> {schedule.round2.location}</p>
           <p className="schedule-description">{schedule.round2.description}</p>
