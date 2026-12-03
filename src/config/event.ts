@@ -58,7 +58,14 @@ export const schedule = {
   },
 } as const
 // Publish only after the organizers confirm every entry.
-export const prizes: { published: boolean; awards: { title: string; detail: string }[] } = {
+export const prizes: {
+  totalPool: string
+  firstPrize: string
+  published: boolean
+  awards: { title: string; detail: string }[]
+} = {
+  totalPool: '₹1,25,000',
+  firstPrize: '₹75,000',
   published: false,
   awards: [],
 }
