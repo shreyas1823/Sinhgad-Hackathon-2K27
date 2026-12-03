@@ -11,14 +11,44 @@ export default function SponsorsSection() {
 
   useGSAP(() => {
     const scope = section.current
-    if (!scope || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const panels = gsap.utils.toArray<HTMLElement>('.sponsor-reveal', scope)
-    const reveal = gsap.from(panels, {
-      opacity: 0, y: 20, duration: .7, stagger: .13, ease: 'power2.out',
-      paused: true, immediateRender: false,
-      onComplete: () => gsap.set(panels, { clearProps: 'opacity,transform' }),
+    if (!scope) return
+
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const intro = scope.querySelector<HTMLElement>('.sponsors-intro')
+      const panels = gsap.utils.toArray<HTMLElement>('.sponsor-reveal', scope)
+      const targets = [intro, ...panels].filter((el): el is HTMLElement => el !== null)
+      if (!targets.length) return
+
+      const reveal = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'power2.out' },
+        onComplete: () => {
+          gsap.set(targets, { clearProps: 'opacity,transform' })
+        },
+      })
+
+      if (intro) {
+        reveal.from(intro, { opacity: 0, y: 18, duration: .6, immediateRender: false }, 0)
+      }
+      if (panels.length) {
+        reveal.from(panels, { opacity: 0, y: 20, duration: .65, stagger: .12, immediateRender: false }, .08)
+      }
+
+      ScrollTrigger.create({
+        trigger: scope,
+        start: 'top 78%',
+        once: true,
+        invalidateOnRefresh: true,
+        refreshPriority: -1,
+        onEnter: () => reveal.play(),
+      })
+
+      const refreshId = requestAnimationFrame(() => ScrollTrigger.refresh())
+      return () => cancelAnimationFrame(refreshId)
     })
-    ScrollTrigger.create({ trigger: scope, start: 'top 78%', once: true, onEnter: () => reveal.play() })
+
+    return () => mm.revert()
   }, { scope: section })
 
   return <section ref={section} className="sponsors-section section-wrap" id="sponsors" aria-labelledby="sponsors-title">
@@ -34,7 +64,7 @@ export default function SponsorsSection() {
           <span className="sponsor-host-emblem" aria-hidden="true"><span /></span>
           <h3>{event.college}</h3>
         </div>
-        <div className="sponsor-host-bottom"><span>{event.name}</span><span aria-hidden="true">↗</span></div>
+        <div className="sponsor-host-bottom"><span>{event.name}</span></div>
       </article>
       <div className="sponsor-partners sponsor-reveal">
         <div className="sponsor-partners-top"><span>Partners & Sponsors</span><span aria-hidden="true">02 / CONNECTIONS</span></div>
@@ -52,7 +82,7 @@ export default function SponsorsSection() {
           <h3>Sponsor and partner announcements are coming soon.</h3>
           <p>Confirmed organizations will be featured here when details are ready to share.</p>
         </div>}
-        <div className="sponsor-partners-bottom"><span>{sponsors.length ? 'CONFIRMED ORGANIZATIONS' : 'OFFICIAL UPDATES TO FOLLOW'}</span><span aria-hidden="true">↗</span></div>
+        <div className="sponsor-partners-bottom"><span>{sponsors.length ? 'CONFIRMED ORGANIZATIONS' : 'OFFICIAL UPDATES TO FOLLOW'}</span></div>
       </div>
     </div>
   </section>
