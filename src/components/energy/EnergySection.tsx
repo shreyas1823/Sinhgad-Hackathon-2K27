@@ -146,8 +146,8 @@ export default function EnergySection() {
 
         // Synchronized per-chapter fade & subtle vertical settle across local 0..1 progress
         const isDesktop = Boolean(context.conditions.desktop)
-        const inLead = isDesktop ? 0.11 : 0.065
-        const inOffsetY = isDesktop ? 22 : 10
+        const inLead = isDesktop ? 0.055 : 0.065
+        const inOffsetY = isDesktop ? 12 : 10
         const outStart = isDesktop ? 0.08 : 0.045
         const outDuration = isDesktop ? 0.1 : 0.065
         const outOffsetY = isDesktop ? -18 : -8

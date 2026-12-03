@@ -324,7 +324,7 @@ function App() {
       <FaqSection />
       <RegistrationSection />
     </main>
-    <footer className="site-footer"><div><a href="#home" className="brand">Sinhgad <span>Hackathon</span> 2K27<small>{event.college}</small></a><p>{event.name}</p></div><nav aria-label="Footer navigation">{navigation.map(({ label, href }) => <a href={href} key={href}>{label}</a>)}<a href={registerHref} {...externalRegisterProps}>Register Now <ArrowUpRight className="footer-icon" size={13} aria-hidden="true" /></a></nav><div className="footer-bottom"><span>© 2027 {event.college}</span><a href="#home">Back to top <ArrowUp className="footer-icon" size={12} aria-hidden="true" /></a></div></footer>
+    <footer className="site-footer"><div><a href="#home" className="brand">Sinhgad <span>Hackathon</span> 2K27<small>{event.college}</small></a><p>{event.name}</p></div><nav aria-label="Footer navigation">{navigation.map(({ label, href }) => <a href={href} key={href}>{label}</a>)}<a href={registerHref} {...externalRegisterProps}>Register Now <ArrowUpRight className="footer-icon" size={13} aria-hidden="true" /></a></nav><div className="footer-bottom"><span>© 2027 {event.college}</span><a href="#home">Back to top <ArrowUp className="footer-icon" size={12} aria-hidden="true" /></a></div><p className="footer-attribution">3D model <a href="https://sketchfab.com/3d-models/energy-3d999ee4743744fcb5feea9f8c8893ad" target="_blank" rel="noopener noreferrer">&ldquo;Energy&rdquo;</a> by re1monsen (Gerardo Justel), sourced from Sketchfab, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC Attribution (CC BY)</a>, adapted for this website&rsquo;s runtime presentation.</p></footer>
   </div>
 }
 

@@ -21,13 +21,13 @@
   <body>
     <div id="boot-screen" aria-hidden="true"><div class="boot-wordmark-exit"><div class="boot-brand">Sinhgad <span>Hackathon</span> 2K27</div></div></div>
     <div id="root"></div>
-    <noscript><div style="position:relative;z-index:201;padding:2rem;color:#f5f7ff;background:#060916;font-family:sans-serif">JavaScript is required for this interactive site. <a style="color:#a9d9ff" href="https://events.happenium.com/events/30/register">Open registration</a>.</div></noscript>
+    <noscript><div style="position:relative;z-index:201;padding:2rem;color:#f5f7ff;background:#060916;font-family:sans-serif">JavaScript is required for this interactive site. Event details and registration updates for National Level Sinhgad Hackathon 2K27 are published on this page when JavaScript is enabled.</div></noscript>
     <script>
       window.addEventListener('error', function () {
         var screen = document.getElementById('boot-screen')
         if (!screen || screen.classList.contains('is-ready')) return
         screen.remove()
-        document.getElementById('root').innerHTML = '<div style="padding:2rem;color:#f5f7ff;font-family:sans-serif">The interactive site could not load. <a style="color:#a9d9ff" href="https://events.happenium.com/events/30/register">Open registration</a>.</div>'
+        document.getElementById('root').innerHTML = '<div style="padding:2rem;color:#f5f7ff;font-family:sans-serif">The interactive site could not load. <a style="color:#a9d9ff" href="#register">Jump to registration details</a> or <a style="color:#a9d9ff" href="/">reload the homepage</a>.</div>'
       })
     </script>
     <script type="module" src="/src/main.tsx"></script>

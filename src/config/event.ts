@@ -62,13 +62,13 @@ export const schedule = {
   round2Published: false,
   round1: {
     title: 'Round 1 · Online round',
-    date: '1–15 January 2027',
+    date: '5 December 2026 – 25 January 2027',
     location: 'Online participation',
     steps: ['Problem statements and submissions', 'Evaluation of submissions'],
   },
   results: {
     title: 'Round 1 results showcase',
-    window: 'Expected in the last two weeks of January 2027',
+    window: 'Expected in the first week of February 2027',
   },
   round2: {
     title: 'Round 2 · On-site hackathon',
