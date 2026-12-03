@@ -2,15 +2,15 @@
 export const event = {
   name: 'National Level Sinhgad Hackathon 2K27',
   college: 'SKN Sinhgad College of Engineering',
-  date: '26 February 2027',
+  date: '26–27 February 2027',
   dateTime: '2027-02-26T10:00:00+05:30',
-  dateConfirmed: false,
+  dateConfirmed: true,
   time: '10:00 AM',
   venue: 'Pandharpur',
-  fee: '₹50 per person',
+  fee: 'Free (Round 1) · ₹350 / person (Round 2)',
   teamSize: '4–6 members',
-  registrationCloses: '27 November 2026',
-  registrationUrl: 'https://events.happenium.com/events/30/register',
+  registrationCloses: '25 January 2027',
+  registrationUrl: '',
 } as const
 
 export const registration = {
@@ -94,11 +94,19 @@ export const sponsors: { name: string; logo?: string; url?: string }[] = []
 type Faq = { question: string; answer: string; link?: { href: string; label: string } }
 
 export const faqs: Faq[] = [
-  { question: 'When and where is the hackathon?', answer: `${event.name} is listed for ${event.date} at ${event.time} in ${event.venue}. These details are awaiting organizer reconfirmation.` },
-  { question: 'Is there a registration fee?', answer: `The registration page lists a fee of ${event.fee}. Please check that page for the latest information.` },
-  { question: 'What is the team size?', answer: `The registration page lists teams of ${event.teamSize}. Please check that page for the latest information.` },
-  { question: 'How can I register?', answer: 'Registration is available through the existing Happenium registration page.', link: { href: event.registrationUrl, label: 'Open registration page' } },
-  { question: 'What is the registration deadline?', answer: `The listed deadline is ${event.registrationCloses}. Please verify it on the registration page.`, link: { href: event.registrationUrl, label: 'Verify registration deadline' } },
+  { question: 'When and where is the hackathon?', answer: `Round 1 (online) runs from ${registration.round1.dates}. Round 2 (24-hour physical campus hackathon) takes place on ${registration.round2.dates} in ${event.venue} for qualified teams.` },
+  { question: 'Is there a registration fee?', answer: 'Round 1 registration is free. Qualified teams advancing to Round 2 pay ₹350 per person during Round 2 registration.' },
+  { question: 'What is the team size?', answer: `Teams must have ${registration.round1.teamSize} (minimum 4, maximum 6 members).` },
+  {
+    question: 'How can I register?',
+    answer: 'Round 1 registration and PPT/PPTX submission happen through one form, where teams select a problem statement from organizer-provided domains. Qualified teams receive a separate Round 2 registration link by email.',
+    link: { href: registration.round1Url.trim() || '#register', label: registration.round1Url.trim() ? 'Open registration form' : 'View registration details' },
+  },
+  {
+    question: 'What is the registration timeline?',
+    answer: `Round 1 runs from ${registration.round1.dates}. Results are expected in the first week of February 2027.`,
+    link: { href: registration.round1Url.trim() || '#register', label: 'View registration details' },
+  },
   { question: 'Are problem statements available?', answer: tracks.round1.length || tracks.round2.length ? 'Published problem statements are available in the Tracks section.' : 'Problem statements are not currently published. They will appear in the Tracks section when announced.', link: { href: '#tracks', label: 'View tracks' } },
   { question: 'Have prizes been announced?', answer: prizes.published && prizes.awards.length ? 'Confirmed prize details are available in the Prizes section.' : 'Prize details are not currently published. They will appear in the Prizes section when confirmed.', link: { href: '#prizes', label: 'View prizes' } },
   { question: 'Are sponsors confirmed?', answer: sponsors.length ? 'Confirmed organizations are listed in the Sponsors section.' : 'Sponsor details are not currently published. Confirmed organizations will appear in the Sponsors section.', link: { href: '#sponsors', label: 'View sponsors' } },

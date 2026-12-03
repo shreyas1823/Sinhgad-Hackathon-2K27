@@ -15,7 +15,7 @@ import PrizesSection from '../components/PrizesSection'
 import SponsorsSection from '../components/SponsorsSection'
 import FaqSection from '../components/FaqSection'
 import RegistrationSection from '../components/RegistrationSection'
-import { event, navigation } from '../config/event'
+import { event, navigation, registration } from '../config/event'
 import { useNavigationSound } from '../components/useNavigationSound'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
@@ -159,11 +159,16 @@ function App() {
     previousSection.current = active
     playEffect('section')
   }, [active, playEffect])
+  const round1Url = registration.round1Url.trim()
+  const hasRound1Url = Boolean(round1Url)
+  const registerHref = hasRound1Url ? round1Url : '#register'
+  const externalRegisterProps = hasRound1Url ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
+
   const onSiteClick = (clickEvent: MouseEvent<HTMLDivElement>) => {
     const target = clickEvent.target
     if (!(target instanceof Element) || target.closest('.sound-preview, .sound-toggle')) return
     const link = target.closest<HTMLAnchorElement>('a')
-    if (link?.href === event.registrationUrl) { playEffect('register'); return }
+    if (link?.getAttribute('href') === '#register' || (hasRound1Url && link?.href === round1Url)) { playEffect('register'); return }
     if (target.closest('button, summary, .button-text')) playEffect('button')
   }
   useEffect(() => {
@@ -279,7 +284,7 @@ function App() {
           const link = <a key={href} href={href} aria-current={active === href.slice(1) ? 'location' : undefined} onPointerEnter={(event) => { if (event.pointerType === 'mouse') { playSound(); setNavHover(event.currentTarget) } }} onClick={closeMenu}>{label}</a>
           return href === '#about' ? [link, <a key="event" className="compact-event-link" href="#event" onClick={closeMenu}>Event</a>] : [link]
         })}
-        <a className="nav-register magnetic-button" href={event.registrationUrl} target="_blank" rel="noopener noreferrer" onPointerEnter={(event) => { if (event.pointerType === 'mouse') playSound() }} onClick={closeMenu}>Register Now <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <a className="nav-register magnetic-button" href={registerHref} {...externalRegisterProps} onPointerEnter={(event) => { if (event.pointerType === 'mouse') playSound() }} onClick={closeMenu}>Register Now <ArrowUpRight size={16} aria-hidden="true" /></a>
       </nav>
       <button className={`sound-toggle ${soundEnabled ? 'is-on' : ''}`} type="button" aria-label={`Turn navigation sound ${soundEnabled ? 'off' : 'on'}`} aria-pressed={soundEnabled} onClick={() => { void toggleSound() }}>{soundEnabled ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}<span className="sound-label">Sound {soundEnabled ? 'on' : 'off'}</span></button>
       <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-controls="primary-nav" aria-expanded={menuOpen} aria-haspopup="true" onClick={() => { if (menuOpen) closeMenu(); else setMenuOpen(true) }}>{menuOpen ? <X size={24} /> : <Menu size={24} />}</button>
@@ -292,7 +297,7 @@ function App() {
           <div className="hero-content">
             <p className="eyebrow hero-kicker"><span className="eyebrow-dot" /> {event.name}</p>
             <h1 id="hero-title" className="hero-title">Build What <span>Comes Next.</span></h1>
-            <div className="hero-copy"><p>Bring your ideas to life at the {event.name}. Connect, create and build solutions that make a difference.</p><div className="hero-actions"><a className="button-primary magnetic-button" href={event.registrationUrl} target="_blank" rel="noopener noreferrer">Register Now <ArrowUpRight size={18} aria-hidden="true" /></a><a className="button-text" href="#about">Explore Event <ArrowDownRight size={18} aria-hidden="true" /></a></div><p className="hero-meta">{event.date} <span>·</span> {event.venue}</p></div>
+            <div className="hero-copy"><p>Bring your ideas to life at the {event.name}. Connect, create and build solutions that make a difference.</p><div className="hero-actions"><a className="button-primary magnetic-button" href={registerHref} {...externalRegisterProps}>Register Now <ArrowUpRight size={18} aria-hidden="true" /></a><a className="button-text" href="#about">Explore Event <ArrowDownRight size={18} aria-hidden="true" /></a></div><p className="hero-meta">{event.date} <span>·</span> {event.venue}</p></div>
           </div>
           <div className="hero-globe"><HeroGlobe /></div>
         </div>
@@ -303,7 +308,7 @@ function App() {
         <div className="passage-content"><p className="section-label">About the hackathon <span> / 01</span></p><h2 id="passage-title">An idea can <em>travel</em> anywhere.</h2><p>{event.name} brings people together to turn promising ideas into practical solutions. It is a space to explore a problem, collaborate across perspectives and build something that can make a difference.</p></div>
         <span className="passage-coordinate" aria-hidden="true">POSSIBILITY / IN MOTION</span>
       </section>
-      <section className="event-info section-wrap" id="event" aria-labelledby="event-title"><div className="section-intro"><p className="section-label">At a glance / 02</p><h2 id="event-title">The details, <em>in focus.</em></h2><p>Plan your next step with the event information currently listed on the registration page.</p></div><div className="info-layout"><div className="info-feature"><span className="info-index">01 / DATE & PLACE</span><strong>{event.date}</strong><span>{event.time} · {event.venue}</span></div><dl className="info-list"><div><dt>Registration fee</dt><dd>{event.fee}</dd></div><div><dt>Team size</dt><dd>{event.teamSize}</dd></div><div><dt>Registration closes</dt><dd>{event.registrationCloses}</dd></div></dl></div><p className="provisional">Event details are from the existing registration page and await organizer reconfirmation before public launch.</p></section>
+      <section className="event-info section-wrap" id="event" aria-labelledby="event-title"><div className="section-intro"><p className="section-label">At a glance / 02</p><h2 id="event-title">The details, <em>in focus.</em></h2><p>Key participation details across Round 1 and Round 2 of the hackathon.</p></div><div className="info-layout"><div className="info-feature"><span className="info-index">01 / ROUND 2 · ON CAMPUS</span><strong>{event.date}</strong><span>24-hour hackathon · {event.venue}</span></div><dl className="info-list"><div><dt>Registration fee</dt><dd>{event.fee}</dd></div><div><dt>Team size</dt><dd>{event.teamSize}</dd></div><div><dt>Round 1 (online)</dt><dd>{registration.round1.dates}</dd></div></dl></div><p className="provisional">Round 1 registration and PPT/PPTX submission happen through one form. Certificates are awarded to qualified teams who physically attend Round 2.</p></section>
       <section className="story" aria-labelledby="story-title">
         <div className="story-grid" aria-hidden="true" />
         <div className="story-heading"><p className="section-label">The creative process <span> / 02</span></p><h2 id="story-title">From thought to form.</h2></div>
@@ -319,7 +324,7 @@ function App() {
       <FaqSection />
       <RegistrationSection />
     </main>
-    <footer className="site-footer"><div><a href="#home" className="brand">Sinhgad <span>Hackathon</span> 2K27<small>{event.college}</small></a><p>{event.name}</p></div><nav aria-label="Footer navigation">{navigation.map(({ label, href }) => <a href={href} key={href}>{label}</a>)}<a href={event.registrationUrl} target="_blank" rel="noopener noreferrer">Register Now <ArrowUpRight className="footer-icon" size={13} aria-hidden="true" /></a></nav><div className="footer-bottom"><span>© 2027 {event.college}</span><a href="#home">Back to top <ArrowUp className="footer-icon" size={12} aria-hidden="true" /></a></div></footer>
+    <footer className="site-footer"><div><a href="#home" className="brand">Sinhgad <span>Hackathon</span> 2K27<small>{event.college}</small></a><p>{event.name}</p></div><nav aria-label="Footer navigation">{navigation.map(({ label, href }) => <a href={href} key={href}>{label}</a>)}<a href={registerHref} {...externalRegisterProps}>Register Now <ArrowUpRight className="footer-icon" size={13} aria-hidden="true" /></a></nav><div className="footer-bottom"><span>© 2027 {event.college}</span><a href="#home">Back to top <ArrowUp className="footer-icon" size={12} aria-hidden="true" /></a></div></footer>
   </div>
 }
 
