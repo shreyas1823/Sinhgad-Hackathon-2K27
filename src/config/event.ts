@@ -13,6 +13,26 @@ export const event = {
   registrationUrl: 'https://events.happenium.com/events/30/register',
 } as const
 
+export const registration = {
+  round1Url: '' as string,
+  round1: {
+    dates: '5 December 2026 – 25 January 2027',
+    fee: 'Free',
+    teamSize: '4–6 members',
+    summary: 'Registration and PPT/PPTX submission happen through one form. Teams choose a problem statement from organizer-provided domains and submit their proposed solution, explanation, and thought process.',
+  },
+  results: {
+    window: 'Expected during the first week of February 2027',
+    detail: 'Qualified teams receive a separate Round 2 registration link, expected via email.',
+  },
+  round2: {
+    dates: '26–27 February 2027',
+    format: '24-hour physical campus hackathon',
+    fee: '₹350 per person (paid during Round 2 registration)',
+    summary: 'Only qualified teams participate, executing the same problem statement selected in Round 1. Certificates are awarded to qualified teams who physically attend Round 2.',
+  },
+} as const
+
 export const navigation = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
