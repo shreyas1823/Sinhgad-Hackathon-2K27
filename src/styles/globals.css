@@ -130,7 +130,25 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .story { min-height: auto; padding-bottom: 100px; }
   .story-core { position: sticky; z-index: 0; width: min(64vw, 320px); left: auto; top: 96px; translate: none; margin: 28px auto 24px; }
   .story-panels { position: relative; z-index: 2; width: 100%; max-width: 600px; right: auto; top: auto; translate: none; margin: 0 auto; display: grid; gap: 28px; }
-  .story-panel, .story-panel:first-child { position: relative; inset: auto; visibility: visible; opacity: 1; padding: 22px 20px; border: 1px solid rgba(139, 174, 255, .18); border-radius: 12px; background: rgba(7, 13, 27, .94); box-shadow: 0 14px 34px rgba(3, 6, 18, .6); }
+  .story-panel, .story-panel:first-child {
+    position: relative;
+    inset: auto;
+    visibility: visible;
+    opacity: 1;
+    padding: 22px 20px;
+    border: 1px solid rgba(154, 180, 255, .24);
+    border-radius: 12px;
+    background: rgba(8, 14, 34, .9);
+    box-shadow: 0 14px 34px rgba(3, 6, 18, .38), inset 0 1px rgba(206, 224, 255, .12);
+  }
+  .story-panel p { color: #c7d3ea; }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .story-panel, .story-panel:first-child {
+      background: linear-gradient(155deg, rgba(16, 26, 56, .74), rgba(7, 12, 27, .82));
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+  }
   .story-panel h3 { font-size: 64px; }
   .story-progress { display: none; }
 }
