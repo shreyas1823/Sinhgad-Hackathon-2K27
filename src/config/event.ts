@@ -43,6 +43,19 @@ export const navigation = [
   { label: 'FAQ', href: '#faq' },
 ] as const
 
+export type HackathonDomain = {
+  id: string
+  name: string
+}
+
+export const domains: readonly HackathonDomain[] = [
+  { id: '01', name: 'AI & Intelligent Technologies' },
+  { id: '02', name: 'Digital Innovation & Security' },
+  { id: '03', name: 'Smart Solutions & Applications' },
+  { id: '04', name: 'Sustainability & Green Technology' },
+  { id: '05', name: 'IoT, Robotics & Hardware Innovation' },
+] as const
+
 export type ProblemStatement = {
   id: string
   category: string
@@ -107,7 +120,7 @@ export const faqs: Faq[] = [
     answer: `Round 1 runs from ${registration.round1.dates}. Results are expected in the first week of February 2027.`,
     link: { href: registration.round1Url.trim() || '#register', label: 'View registration details' },
   },
-  { question: 'Are problem statements available?', answer: tracks.round1.length || tracks.round2.length ? 'Published problem statements are available in the Tracks section.' : 'Problem statements are not currently published. They will appear in the Tracks section when announced.', link: { href: '#tracks', label: 'View tracks' } },
+  { question: 'Are problem statements available?', answer: domains.length ? 'Five hackathon domains are published in the Tracks section. Participants may choose any problem statement within their selected domain.' : 'Problem statements are not currently published. They will appear in the Tracks section when announced.', link: { href: '#tracks', label: 'View tracks' } },
   { question: 'Have prizes been announced?', answer: prizes.published && prizes.awards.length ? 'Confirmed prize details are available in the Prizes section.' : 'Prize details are not currently published. They will appear in the Prizes section when confirmed.', link: { href: '#prizes', label: 'View prizes' } },
   { question: 'Are sponsors confirmed?', answer: sponsors.length ? 'Confirmed organizations are listed in the Sponsors section.' : 'Sponsor details are not currently published. Confirmed organizations will appear in the Sponsors section.', link: { href: '#sponsors', label: 'View sponsors' } },
 ]
