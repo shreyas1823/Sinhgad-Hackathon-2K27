@@ -148,18 +148,19 @@
     z-index: 2;
     width: 100%;
     padding: 20px 18px;
-    border: 1px solid rgba(154, 180, 255, .24);
+    border: 1px solid rgba(154, 180, 255, .26);
     border-radius: 12px;
-    background: rgba(8, 14, 34, .92);
-    box-shadow: 0 14px 34px rgba(2, 5, 16, .42), inset 0 1px rgba(206, 224, 255, .11);
+    background: rgba(8, 14, 34, .84);
+    box-shadow: 0 12px 30px rgba(2, 5, 16, .32), inset 0 1px rgba(206, 224, 255, .14);
+    text-shadow: 0 1px 10px rgba(4, 8, 22, .7);
   }
-  .energy-chapter-line { color: #eef3ff; }
-  .energy-chapter-detail { color: #c4d1ea; }
+  .energy-chapter-line { color: #f1f5ff; }
+  .energy-chapter-detail { color: #d6e1f5; }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .energy-chapter-copy {
-      background: linear-gradient(155deg, rgba(15, 24, 52, .76), rgba(6, 10, 24, .84));
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      background: linear-gradient(155deg, rgba(12, 21, 48, .5), rgba(6, 10, 24, .6));
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
     }
   }
   .energy-chapter h3 { font-size: clamp(38px, 10.5vw, 52px); }

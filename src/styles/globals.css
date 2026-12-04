@@ -136,17 +136,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
     visibility: visible;
     opacity: 1;
     padding: 22px 20px;
-    border: 1px solid rgba(154, 180, 255, .24);
+    border: 1px solid rgba(154, 180, 255, .26);
     border-radius: 12px;
-    background: rgba(8, 14, 34, .9);
-    box-shadow: 0 14px 34px rgba(3, 6, 18, .38), inset 0 1px rgba(206, 224, 255, .12);
+    background: rgba(8, 14, 34, .82);
+    box-shadow: 0 12px 30px rgba(3, 6, 18, .28), inset 0 1px rgba(206, 224, 255, .14);
   }
-  .story-panel p { color: #c7d3ea; }
+  .story-panel h3, .story-panel p { text-shadow: 0 1px 10px rgba(4, 8, 22, .65); }
+  .story-panel p { color: #d8e3f6; }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .story-panel, .story-panel:first-child {
-      background: linear-gradient(155deg, rgba(16, 26, 56, .74), rgba(7, 12, 27, .82));
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      background: linear-gradient(155deg, rgba(12, 21, 48, .48), rgba(6, 10, 24, .58));
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
     }
   }
   .story-panel h3 { font-size: 64px; }
