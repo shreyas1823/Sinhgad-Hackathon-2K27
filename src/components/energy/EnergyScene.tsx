@@ -257,12 +257,13 @@ const _scratchTgt = new Vector3()
 const _scratchOffset = new Vector3()
 
 function updateFramePose(out: FramePose, progress: number, aspect: number, reducedMotion: boolean, compact: boolean) {
+  const isPortraitCompact = compact && aspect < 1
   const aspectScale = aspect < 1 ? Math.max(1, 0.98 / Math.max(aspect, 0.45)) : 1
-  const mobileFramingScale = compact && aspect < 1 ? 0.88 : 1
 
   if (reducedMotion) {
-    out.target.set(2.6, 5.0, 0)
-    out.cameraPos.copy(out.target).addScaledVector(_reducedDir, 39 * aspectScale)
+    out.target.set(isPortraitCompact ? 2.8 : 2.6, isPortraitCompact ? 7.0 : 5.0, 0)
+    const reducedScale = isPortraitCompact ? 0.70 : 1
+    out.cameraPos.copy(out.target).addScaledVector(_reducedDir, 39 * aspectScale * reducedScale)
     out.fov = 38
     out.handYaw = 0
     out.handPitch = 0
@@ -297,6 +298,20 @@ function updateFramePose(out: FramePose, progress: number, aspect: number, reduc
   POS_CURVE.getPoint(u, _scratchPos)
 
   const closeBlend = Math.max(0, 1 - Math.abs(p - 0.5) / 0.2)
+  let mobileFramingScale = 1
+  if (isPortraitCompact) {
+    // Pull Chapter 1 closer and ease through Chapters 2-5 so the hand stays large without clipping the bulb or fingers
+    const introPull = MathUtils.smoothstep(p, 0.1, 0.5)
+    const outroPull = MathUtils.smoothstep(p, 0.5, 0.9)
+    mobileFramingScale = p <= 0.5
+      ? MathUtils.lerp(0.68, 0.86, introPull)
+      : MathUtils.lerp(0.86, 0.72, outroPull)
+
+    // Raise Chapter 1 target toward the palm/bulb (y~7.0) on portrait mobile so the bulb top cap has full headroom
+    const ch1Lift = 1 - MathUtils.smoothstep(p, 0.1, 0.32)
+    _scratchTgt.y += ch1Lift * 2.5
+    _scratchPos.y += ch1Lift * 2.5
+  }
   const effectiveScale = MathUtils.lerp(aspectScale, Math.min(aspectScale, 1.32), closeBlend) * mobileFramingScale
   _scratchOffset.copy(_scratchPos).sub(_scratchTgt).multiplyScalar(effectiveScale)
 
@@ -346,7 +361,10 @@ type MothOrbitSeed = {
   heightOffset: number
   speed: number
   orbitPhase: number
-  tiltX: number
+  cosTiltX: number
+  sinTiltX: number
+  cosTiltZ: number
+  sinTiltZ: number
   tiltZ: number
   wingPhase: number
   wingFreq: number
@@ -356,18 +374,21 @@ type MothOrbitSeed = {
 function ProceduralMoths({
   smoothedProgressRef,
   framePoseRef,
+  poseVersionRef,
   animTimeRef,
   reducedMotion,
   compact,
 }: {
   smoothedProgressRef: React.RefObject<number>
   framePoseRef: React.RefObject<FramePose>
+  poseVersionRef: React.RefObject<number>
   animTimeRef: React.RefObject<number>
   reducedMotion: boolean
   compact: boolean
 }) {
   const count = compact ? 10 : 20
   const meshRef = useRef<InstancedMesh>(null)
+  const lastPoseVersionRef = useRef(-1)
   const dummy = useMemo(() => new Object3D(), [])
 
   const seeds = useMemo<MothOrbitSeed[]>(() => {
@@ -377,13 +398,18 @@ function ProceduralMoths({
     }
     const list: MothOrbitSeed[] = []
     for (let i = 0; i < count; i++) {
+      const tiltX = (rand(i * 5 + 1) - 0.5) * 0.7
+      const tiltZ = (rand(i * 5 + 2) - 0.5) * 0.7
       list.push({
         radius: 3.4 + rand(i * 4 + 1) * 5.6,
         heightOffset: (rand(i * 4 + 2) - 0.5) * 6.4,
         speed: (0.45 + rand(i * 4 + 3) * 0.85) * (i % 2 === 0 ? 1 : -1),
         orbitPhase: rand(i * 4 + 4) * Math.PI * 2,
-        tiltX: (rand(i * 5 + 1) - 0.5) * 0.7,
-        tiltZ: (rand(i * 5 + 2) - 0.5) * 0.7,
+        cosTiltX: Math.cos(tiltX),
+        sinTiltX: Math.sin(tiltX),
+        cosTiltZ: Math.cos(tiltZ),
+        sinTiltZ: Math.sin(tiltZ),
+        tiltZ,
         wingPhase: rand(i * 5 + 3) * Math.PI * 2,
         wingFreq: 11.0 + rand(i * 5 + 4) * 7.0,
         scale: 0.65 + rand(i * 5 + 5) * 0.55,
@@ -488,7 +514,10 @@ function ProceduralMoths({
     const mat = mesh.material as ShaderMaterial
     mat.uniforms.uTime.value = t
     mat.uniforms.uFlapAmp.value = reducedMotion ? 0.15 : 0.62 + energyPeak * 0.28
-    mat.uniforms.uColor.value.copy(pose.mothColor)
+    if (lastPoseVersionRef.current !== poseVersionRef.current) {
+      lastPoseVersionRef.current = poseVersionRef.current
+      mat.uniforms.uColor.value.copy(pose.mothColor)
+    }
     mat.uniforms.uOpacity.value = 0.68 + energyPeak * 0.24 - releaseDispersal * 0.18
 
     for (let i = 0; i < count; i++) {
@@ -502,9 +531,9 @@ function ProceduralMoths({
         Math.sin(t * 1.8 + s.orbitPhase) * 0.45 +
         releaseDispersal * 2.2
 
-      const x = CAPSULE_CORE_POS.x + localX * Math.cos(s.tiltZ) - localY * Math.sin(s.tiltZ)
-      const y = CAPSULE_CORE_POS.y + localY * Math.cos(s.tiltX) + localZ * Math.sin(s.tiltX)
-      const z = CAPSULE_CORE_POS.z + localZ * Math.cos(s.tiltX) - localX * Math.sin(s.tiltZ) * 0.4
+      const x = CAPSULE_CORE_POS.x + localX * s.cosTiltZ - localY * s.sinTiltZ
+      const y = CAPSULE_CORE_POS.y + localY * s.cosTiltX + localZ * s.sinTiltX
+      const z = CAPSULE_CORE_POS.z + localZ * s.cosTiltX - localX * s.sinTiltZ * 0.4
 
       dummy.position.set(x, y, z)
       const heading = Math.atan2(-Math.sin(angle) * s.speed, Math.cos(angle) * s.speed)
@@ -521,20 +550,25 @@ function ProceduralMoths({
 
 function EnergyHeroRig({
   framePoseRef,
+  poseVersionRef,
   animTimeRef,
   reducedMotion,
   compact,
+  lowPower,
   onReady,
 }: {
   framePoseRef: React.RefObject<FramePose>
+  poseVersionRef: React.RefObject<number>
   animTimeRef: React.RefObject<number>
   reducedMotion: boolean
   compact: boolean
+  lowPower: boolean
   onReady: () => void
 }) {
   const { gl } = useThree()
   const gltf = useGLTF(MODEL_URL)
   const heroGroupRef = useRef<Group>(null)
+  const lastPoseVersionRef = useRef(-1)
   const coreLightRef = useRef<PointLight>(null)
   const keyLightRef = useRef<DirectionalLight>(null)
   const rimLightRef = useRef<DirectionalLight>(null)
@@ -579,11 +613,15 @@ function EnergyHeroRig({
 
   useEffect(() => () => haloTexture?.dispose(), [haloTexture])
 
-  const { model, center, capsuleLocalPos } = useMemo(() => {
+  const { model, negatedCenter, capsuleLocalPos } = useMemo(() => {
     const cloned = gltf.scene.clone(true)
     cloned.updateMatrixWorld(true)
     const boxCenter = new Box3().setFromObject(cloned).getCenter(new Vector3())
-    const maxAniso = compact ? 1 : Math.min(8, gl.capabilities.getMaxAnisotropy())
+    const maxAniso = lowPower
+      ? 1
+      : compact
+        ? Math.min(4, gl.capabilities.getMaxAnisotropy())
+        : Math.min(8, gl.capabilities.getMaxAnisotropy())
     const capsulePos = CAPSULE_CORE_POS.clone()
 
     cloned.traverse((obj) => {
@@ -595,7 +633,6 @@ function EnergyHeroRig({
             textures.forEach((tex: Texture | null) => {
               if (tex) {
                 tex.anisotropy = maxAniso
-                tex.needsUpdate = true
               }
             })
           }
@@ -612,10 +649,10 @@ function EnergyHeroRig({
 
     return {
       model: cloned,
-      center: boxCenter,
+      negatedCenter: boxCenter.clone().multiplyScalar(-1),
       capsuleLocalPos: capsulePos,
     }
-  }, [gltf.scene, gl, compact])
+  }, [gltf.scene, gl, compact, lowPower])
 
   useEffect(() => {
     emissiveMatRef.current = null
@@ -644,6 +681,8 @@ function EnergyHeroRig({
   useFrame(() => {
     const pose = framePoseRef.current
     const t = reducedMotion ? 0 : animTimeRef.current
+    const poseChanged = lastPoseVersionRef.current !== poseVersionRef.current
+    if (poseChanged) lastPoseVersionRef.current = poseVersionRef.current
 
     if (heroGroupRef.current) {
       const floatY = reducedMotion ? 0 : Math.sin(t * 0.9) * 0.28
@@ -664,41 +703,41 @@ function EnergyHeroRig({
 
     if (emissiveMatRef.current) {
       const pulse = reducedMotion ? 1 : 1 + Math.sin(t * 2.4) * 0.06
-      emissiveMatRef.current.color.copy(pose.emissiveColor)
-      emissiveMatRef.current.emissive.copy(pose.emissiveColor)
+      if (poseChanged) {
+        emissiveMatRef.current.color.copy(pose.emissiveColor)
+        emissiveMatRef.current.emissive.copy(pose.emissiveColor)
+      }
       emissiveMatRef.current.emissiveIntensity = pose.emissiveIntensity * pulse
     }
 
-    if (glassMatRef.current) {
-      glassMatRef.current.color.copy(pose.glassColor)
-    }
-
-    if (coreLightRef.current) {
-      coreLightRef.current.color.copy(pose.coreLightColor)
-      coreLightRef.current.intensity = pose.coreLightIntensity
+    if (poseChanged) {
+      if (glassMatRef.current) glassMatRef.current.color.copy(pose.glassColor)
+      if (coreLightRef.current) {
+        coreLightRef.current.color.copy(pose.coreLightColor)
+        coreLightRef.current.intensity = pose.coreLightIntensity
+      }
+      if (keyLightRef.current) keyLightRef.current.color.copy(pose.keyLightColor)
+      if (rimLightRef.current) {
+        rimLightRef.current.color.copy(pose.rimLightColor)
+        rimLightRef.current.intensity = pose.rimLightIntensity
+      }
+      if (fillLightRef.current) fillLightRef.current.color.copy(pose.fillLightColor)
     }
 
     const haloPulse = reducedMotion ? 1 : 1 + Math.sin(t * 2.4) * 0.045
     const strengthNorm = MathUtils.clamp((pose.haloIntensity - 0.36) / 0.22, 0, 1)
     if (outerHaloRef.current) {
       const mat = outerHaloRef.current.material as SpriteMaterial
-      mat.color.copy(pose.emissiveColor)
+      if (poseChanged) mat.color.copy(pose.emissiveColor)
       mat.opacity = (0.28 + strengthNorm * 0.16) * haloPulse
       outerHaloRef.current.scale.set(9.2 * haloPulse, 11.4 * haloPulse, 1)
     }
     if (innerHaloRef.current) {
       const mat = innerHaloRef.current.material as SpriteMaterial
-      mat.color.copy(pose.coreLightColor)
+      if (poseChanged) mat.color.copy(pose.coreLightColor)
       mat.opacity = (0.22 + strengthNorm * 0.14) * haloPulse
       innerHaloRef.current.scale.set(4.2 * haloPulse, 5.5 * haloPulse, 1)
     }
-
-    if (keyLightRef.current) keyLightRef.current.color.copy(pose.keyLightColor)
-    if (rimLightRef.current) {
-      rimLightRef.current.color.copy(pose.rimLightColor)
-      rimLightRef.current.intensity = pose.rimLightIntensity
-    }
-    if (fillLightRef.current) fillLightRef.current.color.copy(pose.fillLightColor)
   })
 
   return (
@@ -749,7 +788,7 @@ function EnergyHeroRig({
             </sprite>
           </>
         )}
-        <primitive object={model} position={center.clone().multiplyScalar(-1)} />
+        <primitive object={model} position={negatedCenter} />
       </group>
     </>
   )
@@ -760,6 +799,7 @@ function CinematicCamera({
   animTimeRef,
   smoothedProgressRef,
   framePoseRef,
+  poseVersionRef,
   compact,
   onModeChange,
 }: {
@@ -767,11 +807,14 @@ function CinematicCamera({
   animTimeRef: React.MutableRefObject<number>
   smoothedProgressRef: React.MutableRefObject<number>
   framePoseRef: React.MutableRefObject<FramePose>
+  poseVersionRef: React.MutableRefObject<number>
   compact: boolean
   onModeChange: (mode: CameraMode) => void
 }) {
   const { get, size, invalidate } = useThree()
   const targetProgressRef = useRef(0.1)
+  const lastPoseProgressRef = useRef(-1)
+  const lastAspectRef = useRef(-1)
   const modeRef = useRef<CameraMode>(motion.getMode())
 
   useEffect(() => {
@@ -810,18 +853,28 @@ function CinematicCamera({
 
     const aspect = size.width / Math.max(size.height, 1)
     const pose = framePoseRef.current
-    updateFramePose(pose, smoothedProgressRef.current, aspect, reducedMotion, compact)
+    const progress = smoothedProgressRef.current
+    if (
+      lastPoseProgressRef.current < 0 ||
+      Math.abs(progress - lastPoseProgressRef.current) > 1e-4 ||
+      Math.abs(aspect - lastAspectRef.current) > 1e-3
+    ) {
+      lastPoseProgressRef.current = progress
+      lastAspectRef.current = aspect
+      updateFramePose(pose, progress, aspect, reducedMotion, compact)
+      poseVersionRef.current += 1
 
-    if (Math.abs(cam.fov - pose.fov) > 0.01 || Math.abs(cam.aspect - aspect) > 0.001) {
-      cam.fov = pose.fov
-      cam.aspect = aspect
-      cam.near = 0.1
-      cam.far = 500
-      cam.updateProjectionMatrix()
+      if (Math.abs(cam.fov - pose.fov) > 0.01 || Math.abs(cam.aspect - aspect) > 0.001) {
+        cam.fov = pose.fov
+        cam.aspect = aspect
+        cam.near = 0.1
+        cam.far = 500
+        cam.updateProjectionMatrix()
+      }
+
+      cam.position.copy(pose.cameraPos)
+      cam.lookAt(pose.target)
     }
-
-    cam.position.copy(pose.cameraPos)
-    cam.lookAt(pose.target)
   }, -1)
 
   return null
@@ -835,14 +888,29 @@ function VisibilityResume({ active }: { active: boolean }) {
   return null
 }
 
+function detectLowPowerDevice(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const nav = navigator as Navigator & {
+    deviceMemory?: number
+    connection?: { saveData?: boolean }
+  }
+  const saveData = nav.connection?.saveData === true
+  const lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4
+  const lowCores =
+    typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4
+  return saveData || lowMemory || lowCores
+}
+
 export default function EnergyScene({ onReady, motion }: { onReady: () => void; motion: EnergyCameraMotion }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const animTimeRef = useRef(0)
   const smoothedProgressRef = useRef(0.1)
   const framePoseRef = useRef<FramePose>(createFramePose())
+  const poseVersionRef = useRef(0)
   const [compact] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 900 : false,
   )
+  const [lowPower] = useState(detectLowPowerDevice)
   const [mode, setMode] = useState<CameraMode>(() => motion.getMode())
   const [inViewport, setInViewport] = useState(true)
   const [pageVisible, setPageVisible] = useState(() =>
@@ -876,7 +944,7 @@ export default function EnergyScene({ onReady, motion }: { onReady: () => void; 
     <div ref={containerRef} style={{ width: '100%', height: '100%' }}>
       <Canvas
         frameloop={renderContinuously ? 'always' : 'demand'}
-        dpr={compact ? [1, 1.25] : 1.5}
+        dpr={compact ? (lowPower ? [1, 1.25] : [1, 2]) : 1.5}
         camera={{ position: [26, 12, 36], fov: 38, near: 0.1, far: 500 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
@@ -891,12 +959,14 @@ export default function EnergyScene({ onReady, motion }: { onReady: () => void; 
           animTimeRef={animTimeRef}
           smoothedProgressRef={smoothedProgressRef}
           framePoseRef={framePoseRef}
+          poseVersionRef={poseVersionRef}
           compact={compact}
           onModeChange={setMode}
         />
         <ProceduralMoths
           smoothedProgressRef={smoothedProgressRef}
           framePoseRef={framePoseRef}
+          poseVersionRef={poseVersionRef}
           animTimeRef={animTimeRef}
           reducedMotion={reducedMotion}
           compact={compact}
@@ -904,9 +974,11 @@ export default function EnergyScene({ onReady, motion }: { onReady: () => void; 
         <Suspense fallback={null}>
           <EnergyHeroRig
             framePoseRef={framePoseRef}
+            poseVersionRef={poseVersionRef}
             animTimeRef={animTimeRef}
             reducedMotion={reducedMotion}
             compact={compact}
+            lowPower={lowPower}
             onReady={onReady}
           />
         </Suspense>

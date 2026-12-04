@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -52,7 +52,7 @@ function supportsWebGL() {
   }
 }
 
-function EnergyPresentation({ motion }: { motion: EnergyCameraMotion }) {
+const EnergyPresentation = memo(function EnergyPresentation({ motion }: { motion: EnergyCameraMotion }) {
   const container = useRef<HTMLDivElement>(null)
   const [canRender] = useState(supportsWebGL)
   const [shouldLoad, setShouldLoad] = useState(false)
@@ -110,14 +110,15 @@ function EnergyPresentation({ motion }: { motion: EnergyCameraMotion }) {
       </div>
     </div>
   )
-}
+})
 
 export default function EnergySection() {
   const section = useRef<HTMLElement>(null)
+  const progressRef = useRef<HTMLDivElement>(null)
+  const progressLabelRef = useRef<HTMLSpanElement>(null)
   const railFillRef = useRef<HTMLSpanElement>(null)
   const [cameraMotion] = useState(createEnergyCameraMotion)
   const activeRef = useRef(0)
-  const [activeChapter, setActiveChapter] = useState(0)
 
   useGSAP(() => {
     const root = section.current
@@ -131,7 +132,12 @@ export default function EnergySection() {
       const next = Math.max(0, Math.min(chapters.length - 1, index))
       if (next === activeRef.current) return
       activeRef.current = next
-      setActiveChapter(next)
+      if (progressLabelRef.current) {
+        progressLabelRef.current.textContent = `${String(next + 1).padStart(2, '0')} / 05`
+      }
+      if (progressRef.current) {
+        progressRef.current.setAttribute('aria-label', `Chapter ${next + 1} of ${chapters.length}: ${chapters[next].title}`)
+      }
     }
     const setCameraProgress = (progress: number) => {
       cameraMotion.setProgress(progress)
@@ -206,33 +212,36 @@ export default function EnergySection() {
       // Natural scrolling retains every chapter when pinning is unavailable or reduced.
       const reduced = !context.conditions?.motion
       setCameraMode(reduced ? 'reduced' : 'mobile')
+      if (reduced) return
+
       let frame = 0
+      let firstCenterY = 0
+      let rangeY = 1
+      const measure = () => {
+        const first = panels[0].getBoundingClientRect()
+        const last = panels[panels.length - 1].getBoundingClientRect()
+        const scrollY = window.scrollY
+        firstCenterY = scrollY + (first.top + first.bottom) * 0.5
+        const lastCenterY = scrollY + (last.top + last.bottom) * 0.5
+        rangeY = Math.max(1, lastCenterY - firstCenterY)
+      }
       const update = () => {
         frame = 0
-        const midpoint = window.innerHeight / 2
-        let nearest = 0
-        let distance = Infinity
-        panels.forEach((panel, index) => {
-          const bounds = panel.getBoundingClientRect()
-          const gap = Math.abs((bounds.top + bounds.bottom) / 2 - midpoint)
-          if (gap < distance) { distance = gap; nearest = index }
-        })
-        selectChapter(nearest)
-        if (!reduced) {
-          const first = panels[0].getBoundingClientRect()
-          const last = panels[panels.length - 1].getBoundingClientRect()
-          const firstCenter = (first.top + first.bottom) / 2
-          const lastCenter = (last.top + last.bottom) / 2
-          setCameraProgress(Math.max(0, Math.min(1, (midpoint - firstCenter) / (lastCenter - firstCenter))))
-        }
+        const midpointY = window.scrollY + window.innerHeight * 0.5
+        setCameraProgress(Math.max(0, Math.min(1, (midpointY - firstCenterY) / rangeY)))
       }
       const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+      const onResize = () => {
+        measure()
+        schedule()
+      }
+      measure()
+      update()
       window.addEventListener('scroll', schedule, { passive: true })
-      window.addEventListener('resize', schedule)
-      schedule()
+      window.addEventListener('resize', onResize, { passive: true })
       return () => {
         window.removeEventListener('scroll', schedule)
-        window.removeEventListener('resize', schedule)
+        window.removeEventListener('resize', onResize)
         if (frame) cancelAnimationFrame(frame)
       }
     })
@@ -249,8 +258,8 @@ export default function EnergySection() {
 
       <div className="energy-sequence">
         <EnergyPresentation motion={cameraMotion} />
-        <div className="energy-progress" aria-label={`Chapter ${activeChapter + 1} of ${chapters.length}: ${chapters[activeChapter].title}`}>
-          <span aria-hidden="true">{String(activeChapter + 1).padStart(2, '0')} / 05</span>
+        <div ref={progressRef} className="energy-progress" aria-label={`Chapter 1 of ${chapters.length}: ${chapters[0].title}`}>
+          <span ref={progressLabelRef} aria-hidden="true">01 / 05</span>
           <span className="energy-progress-rail" aria-hidden="true">
             <span ref={railFillRef} className="energy-progress-fill" />
           </span>

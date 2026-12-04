@@ -140,9 +140,14 @@
   .energy-section { padding-block: 95px; }
   .energy-intro { margin-bottom: 32px; text-align: left; }
   .energy-intro > p:last-child { margin-left: 0; }
-  .energy-presentation { position: sticky; top: 72px; z-index: 0; isolation: isolate; height: min(94vw, 370px); margin-bottom: 14px; }
+  .energy-presentation { position: sticky; top: 70px; z-index: 0; isolation: isolate; width: calc(100% + 48px); height: min(106vw, 420px); margin: 0 -24px 12px; }
+  .energy-presentation-inner { will-change: transform; }
+  .energy-scene {
+    -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 68%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 68%, transparent 100%);
+  }
   .energy-chapters { position: relative; z-index: 2; isolation: isolate; }
-  .energy-chapter { position: relative; z-index: 2; display: block; padding-block: 16px; border-top: 0; }
+  .energy-chapter { position: relative; z-index: 2; display: block; padding-block: 16px; border-top: 0; contain: layout style; }
   .energy-chapter-copy {
     position: relative;
     z-index: 2;
