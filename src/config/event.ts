@@ -14,7 +14,7 @@ export const event = {
 } as const
 
 export const registration = {
-  round1Url: '' as string,
+  round1Url: 'https://events.happenium.com/events/32/register' as string,
   round1: {
     dates: '5 December 2026 – 25 January 2027',
     fee: 'Free',
