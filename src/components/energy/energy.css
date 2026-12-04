@@ -140,7 +140,7 @@
   .energy-section { padding-block: 95px; }
   .energy-intro { margin-bottom: 32px; text-align: left; }
   .energy-intro > p:last-child { margin-left: 0; }
-  .energy-presentation { position: sticky; top: 72px; z-index: 0; isolation: isolate; height: min(68vw, 280px); margin-bottom: 18px; }
+  .energy-presentation { position: sticky; top: 72px; z-index: 0; isolation: isolate; height: min(94vw, 370px); margin-bottom: 14px; }
   .energy-chapters { position: relative; z-index: 2; isolation: isolate; }
   .energy-chapter { position: relative; z-index: 2; display: block; padding-block: 16px; border-top: 0; }
   .energy-chapter-copy {

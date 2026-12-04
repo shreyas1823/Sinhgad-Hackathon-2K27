@@ -256,8 +256,9 @@ const _scratchPos = new Vector3()
 const _scratchTgt = new Vector3()
 const _scratchOffset = new Vector3()
 
-function updateFramePose(out: FramePose, progress: number, aspect: number, reducedMotion: boolean) {
+function updateFramePose(out: FramePose, progress: number, aspect: number, reducedMotion: boolean, compact: boolean) {
   const aspectScale = aspect < 1 ? Math.max(1, 0.98 / Math.max(aspect, 0.45)) : 1
+  const mobileFramingScale = compact && aspect < 1 ? 0.88 : 1
 
   if (reducedMotion) {
     out.target.set(2.6, 5.0, 0)
@@ -296,7 +297,7 @@ function updateFramePose(out: FramePose, progress: number, aspect: number, reduc
   POS_CURVE.getPoint(u, _scratchPos)
 
   const closeBlend = Math.max(0, 1 - Math.abs(p - 0.5) / 0.2)
-  const effectiveScale = MathUtils.lerp(aspectScale, Math.min(aspectScale, 1.32), closeBlend)
+  const effectiveScale = MathUtils.lerp(aspectScale, Math.min(aspectScale, 1.32), closeBlend) * mobileFramingScale
   _scratchOffset.copy(_scratchPos).sub(_scratchTgt).multiplyScalar(effectiveScale)
 
   out.target.copy(_scratchTgt)
@@ -522,11 +523,13 @@ function EnergyHeroRig({
   framePoseRef,
   animTimeRef,
   reducedMotion,
+  compact,
   onReady,
 }: {
   framePoseRef: React.RefObject<FramePose>
   animTimeRef: React.RefObject<number>
   reducedMotion: boolean
+  compact: boolean
   onReady: () => void
 }) {
   const { gl } = useThree()
@@ -580,20 +583,22 @@ function EnergyHeroRig({
     const cloned = gltf.scene.clone(true)
     cloned.updateMatrixWorld(true)
     const boxCenter = new Box3().setFromObject(cloned).getCenter(new Vector3())
-    const maxAniso = Math.min(8, gl.capabilities.getMaxAnisotropy())
+    const maxAniso = compact ? 1 : Math.min(8, gl.capabilities.getMaxAnisotropy())
     const capsulePos = CAPSULE_CORE_POS.clone()
 
     cloned.traverse((obj) => {
       if (obj instanceof Mesh) {
         const mat = obj.material
         if (mat instanceof MeshStandardMaterial) {
-          const textures = [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap]
-          textures.forEach((tex: Texture | null) => {
-            if (tex) {
-              tex.anisotropy = maxAniso
-              tex.needsUpdate = true
-            }
-          })
+          if (maxAniso > 1) {
+            const textures = [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap]
+            textures.forEach((tex: Texture | null) => {
+              if (tex) {
+                tex.anisotropy = maxAniso
+                tex.needsUpdate = true
+              }
+            })
+          }
 
           if (obj.parent?.name === 'Light_36' || mat.name === 'Material') {
             obj.material = mat.clone()
@@ -610,7 +615,7 @@ function EnergyHeroRig({
       center: boxCenter,
       capsuleLocalPos: capsulePos,
     }
-  }, [gltf.scene, gl])
+  }, [gltf.scene, gl, compact])
 
   useEffect(() => {
     emissiveMatRef.current = null
@@ -627,6 +632,13 @@ function EnergyHeroRig({
       }
     })
     onReady()
+    return () => {
+      emissiveMatRef.current?.dispose()
+      glassMatRef.current?.dispose()
+      emissiveMatRef.current = null
+      glassMatRef.current = null
+      mothsNodeRef.current = null
+    }
   }, [model, onReady])
 
   useFrame(() => {
@@ -748,12 +760,14 @@ function CinematicCamera({
   animTimeRef,
   smoothedProgressRef,
   framePoseRef,
+  compact,
   onModeChange,
 }: {
   motion: EnergyCameraMotion
   animTimeRef: React.MutableRefObject<number>
   smoothedProgressRef: React.MutableRefObject<number>
   framePoseRef: React.MutableRefObject<FramePose>
+  compact: boolean
   onModeChange: (mode: CameraMode) => void
 }) {
   const { get, size, invalidate } = useThree()
@@ -796,7 +810,7 @@ function CinematicCamera({
 
     const aspect = size.width / Math.max(size.height, 1)
     const pose = framePoseRef.current
-    updateFramePose(pose, smoothedProgressRef.current, aspect, reducedMotion)
+    updateFramePose(pose, smoothedProgressRef.current, aspect, reducedMotion, compact)
 
     if (Math.abs(cam.fov - pose.fov) > 0.01 || Math.abs(cam.aspect - aspect) > 0.001) {
       cam.fov = pose.fov
@@ -862,7 +876,7 @@ export default function EnergyScene({ onReady, motion }: { onReady: () => void; 
     <div ref={containerRef} style={{ width: '100%', height: '100%' }}>
       <Canvas
         frameloop={renderContinuously ? 'always' : 'demand'}
-        dpr={1.5}
+        dpr={compact ? [1, 1.25] : 1.5}
         camera={{ position: [26, 12, 36], fov: 38, near: 0.1, far: 500 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
@@ -877,6 +891,7 @@ export default function EnergyScene({ onReady, motion }: { onReady: () => void; 
           animTimeRef={animTimeRef}
           smoothedProgressRef={smoothedProgressRef}
           framePoseRef={framePoseRef}
+          compact={compact}
           onModeChange={setMode}
         />
         <ProceduralMoths
@@ -891,6 +906,7 @@ export default function EnergyScene({ onReady, motion }: { onReady: () => void; 
             framePoseRef={framePoseRef}
             animTimeRef={animTimeRef}
             reducedMotion={reducedMotion}
+            compact={compact}
             onReady={onReady}
           />
         </Suspense>

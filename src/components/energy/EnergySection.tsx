@@ -62,14 +62,38 @@ function EnergyPresentation({ motion }: { motion: EnergyCameraMotion }) {
   useEffect(() => {
     const element = container.current
     if (!element || !canRender) return
+
+    const lifecycle = new AbortController()
+    const triggerLoad = () => {
+      if (!lifecycle.signal.aborted) setShouldLoad(true)
+    }
+
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        setShouldLoad(true)
+        triggerLoad()
         observer.disconnect()
       }
-    }, { rootMargin: '600px 0px' })
+    }, { rootMargin: '1400px 0px' })
     observer.observe(element.closest('.energy-section') ?? element)
-    return () => observer.disconnect()
+
+    const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+    const allowIdlePreload = !device.connection?.saveData && (device.deviceMemory === undefined || device.deviceMemory > 2)
+    let idleId = 0
+    let timerId = 0
+    if (allowIdlePreload) {
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(triggerLoad, { timeout: 2400 })
+      } else {
+        timerId = globalThis.setTimeout(triggerLoad, 1600)
+      }
+    }
+
+    return () => {
+      lifecycle.abort()
+      observer.disconnect()
+      if (idleId && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId)
+      if (timerId) globalThis.clearTimeout(timerId)
+    }
   }, [canRender])
 
   return (
