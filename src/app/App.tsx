@@ -266,6 +266,30 @@ function App() {
             .fromTo(panel, { autoAlpha: 0, y: 65 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'none' }, index - 0.08)
             .to('.story-core', { rotation: index * 32, scale: 1 + index * 0.12, duration: 0.8, ease: 'none' }, index - 0.2)
         })
+      } else {
+        gsap.to('.story-core', {
+          rotation: 64,
+          scale: 1.14,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.story',
+            start: 'top 80%',
+            end: 'bottom 25%',
+            scrub: 0.7,
+            invalidateOnRefresh: true,
+          },
+        })
+        gsap.utils.toArray<HTMLElement>('.story-panel').forEach((panel) => {
+          gsap.from(panel, {
+            opacity: 0,
+            y: 22,
+            duration: 0.6,
+            ease: 'power2.out',
+            immediateRender: false,
+            onComplete: () => gsap.set(panel, { clearProps: 'opacity,transform' }),
+            scrollTrigger: { trigger: panel, start: 'top 85%', once: true, invalidateOnRefresh: true },
+          })
+        })
       }
     })
     return () => mm.revert()

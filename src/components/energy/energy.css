@@ -138,10 +138,11 @@
 
 @media (max-width: 600px) {
   .energy-section { padding-block: 95px; }
-  .energy-intro { margin-bottom: 40px; text-align: left; }
+  .energy-intro { margin-bottom: 32px; text-align: left; }
   .energy-intro > p:last-child { margin-left: 0; }
-  .energy-presentation { height: min(86vw, 390px); margin-bottom: 18px; }
-  .energy-chapter { display: block; padding-block: 47px; border-top: 1px solid rgba(139, 174, 255, .14); }
-  .energy-chapter-copy { width: 100%; padding: 0; }
-  .energy-chapter h3 { font-size: clamp(46px, 12vw, 62px); }
+  .energy-presentation { position: sticky; top: 74px; z-index: 0; height: min(74vw, 310px); margin-bottom: 18px; }
+  .energy-chapters { position: relative; z-index: 1; }
+  .energy-chapter { display: block; padding-block: 24px; border-top: 1px solid rgba(139, 174, 255, .14); }
+  .energy-chapter-copy { width: 100%; padding: 20px 18px; border-radius: 10px; background: rgba(6, 9, 22, .82); backdrop-filter: blur(8px); }
+  .energy-chapter h3 { font-size: clamp(44px, 11.5vw, 60px); }
 }
