@@ -24,9 +24,9 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 const SoundPreview = import.meta.env.DEV ? lazy(() => import('../components/SoundPreview')) : null
 
 const story = [
-  { number: '01', word: 'Imagine.', detail: 'Every possibility begins with a different question.' },
-  { number: '02', word: 'Innovate.', detail: 'Curiosity becomes a direction. Ideas find their shape.' },
-  { number: '03', word: 'Build.', detail: 'What comes next starts with what we make together.' },
+  { number: '01', word: 'Domains.', detail: 'Choose any problem statement across five hackathon domains and pitch your solution.' },
+  { number: '02', word: 'Qualify.', detail: 'Teams of 4–6 compete in the free online Round 1 with one unified PPT/PPTX submission.' },
+  { number: '03', word: 'Build.', detail: 'Shortlisted teams advance to a 24-hour physical campus hackathon in Pandharpur.' },
 ]
 
 function SmoothScroll() {
@@ -305,7 +305,7 @@ function App() {
       </section>
       <section className="passage" id="about" aria-labelledby="passage-title">
         <div className="passage-ambient" aria-hidden="true" /><div className="terrain terrain-back" aria-hidden="true" /><div className="terrain terrain-front" aria-hidden="true" />
-        <div className="passage-content"><p className="section-label">About the hackathon <span> / 01</span></p><h2 id="passage-title">An idea can <em>travel</em> anywhere.</h2><p>{event.name} brings people together to turn promising ideas into practical solutions. It is a space to explore a problem, collaborate across perspectives and build something that can make a difference.</p></div>
+        <div className="passage-content"><p className="section-label">About the hackathon <span> / 01</span></p><h2 id="passage-title">Where bold ideas <em>take form.</em></h2><p>Hosted by {event.college}, {event.venue} (NAAC A+), {event.name} brings student innovators together to collaborate, solve real-world problems across five domains, and transform ideas into practical solutions.</p></div>
         <span className="passage-coordinate" aria-hidden="true">POSSIBILITY / IN MOTION</span>
       </section>
       <section className="event-info section-wrap" id="event" aria-labelledby="event-title"><div className="section-intro"><p className="section-label">At a glance / 02</p><h2 id="event-title">The details, <em>in focus.</em></h2><p>Key participation details across Round 1 and Round 2 of the hackathon.</p></div><div className="info-layout"><div className="info-feature"><span className="info-index">01 / ROUND 2 · ON CAMPUS</span><strong>{event.date}</strong><span>24-hour hackathon · {event.venue}</span></div><dl className="info-list"><div><dt>Registration fee</dt><dd>{event.fee}</dd></div><div><dt>Team size</dt><dd>{event.teamSize}</dd></div><div><dt>Round 1 (online)</dt><dd>{registration.round1.dates}</dd></div></dl></div><p className="provisional">Round 1 registration and PPT/PPTX submission happen through one form. Certificates are awarded to qualified teams who physically attend Round 2.</p></section>
