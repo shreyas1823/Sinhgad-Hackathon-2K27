@@ -59,30 +59,30 @@ export default function PrizesSection() {
     <div className="prizes-heading">
       <p className="section-label">Prizes & rewards / 05</p>
       <h2 id="prizes-title">Make room for <em>the reveal.</em></h2>
-      <p>A {prizes.totalPool} total prize pool, led by a confirmed {prizes.firstPrize} First Prize. Domain-wise distribution will be announced soon.</p>
+      <p>Proposed {prizes.totalPool} total prize pool (pending confirmation), featuring {prizes.firstPrize} First Prize, {prizes.secondPrize} Second Prize, and additional domain prizes.</p>
     </div>
     <div className="prizes-layout">
       <article className="prize-feature prize-reveal">
         <div className="prize-feature-top">
-          <span>TOTAL PRIZE POOL</span>
+          <span>{prizes.totalPoolConfirmed ? 'TOTAL PRIZE POOL' : 'PROPOSED PRIZE POOL'}</span>
           <span className="prize-status">
             <span className="prize-status-dot" aria-hidden="true" />
-            {published ? 'CONFIRMED' : 'DISTRIBUTION PENDING'}
+            {published ? 'CONFIRMED' : 'PROPOSED · PENDING CONFIRMATION'}
           </span>
         </div>
         <div className="prize-feature-content">
           <span className="prize-feature-orbit" aria-hidden="true" />
-          <p className="prize-overline">TOTAL HACKATHON PRIZE POOL</p>
+          <p className="prize-overline">{prizes.totalPoolConfirmed ? 'TOTAL HACKATHON PRIZE POOL' : 'PROPOSED TOTAL PRIZE POOL'}</p>
           <h3>{prizes.totalPool}</h3>
           <p>
             {published
               ? 'Explore the confirmed awards.'
-              : `Led by a confirmed ${prizes.firstPrize} First Prize. Domain-wise prize distribution is currently being finalized by the organizers.`}
+              : `Proposed total prize pool, pending final organizer confirmation. ${prizes.domainPrizesNote}`}
           </p>
         </div>
         <div className="prize-feature-bottom">
           <span>SINHGAD HACKATHON 2K27</span>
-          <span>{published ? 'OFFICIAL AWARDS' : 'DOMAIN BREAKDOWN TO BE ANNOUNCED'}</span>
+          <span>{published ? 'OFFICIAL AWARDS' : 'ADDITIONAL DOMAIN PRIZES AVAILABLE'}</span>
         </div>
       </article>
       <div className="prize-support">
@@ -96,12 +96,12 @@ export default function PrizesSection() {
           <article className="prize-support-card prize-reveal">
             <span className="prize-card-index">01 / FIRST PRIZE</span>
             <h3>{prizes.firstPrize}</h3>
-            <p>Confirmed First Prize award for the hackathon.</p>
+            <p>First Prize award for the hackathon.</p>
           </article>
           <article className="prize-support-card prize-reveal">
-            <span className="prize-card-index">02 / MORE AWARDS</span>
-            <h3>To be announced</h3>
-            <p>Second Prize and domain-wise prize distribution will be announced once finalized by the organizers.</p>
+            <span className="prize-card-index">02 / SECOND PRIZE</span>
+            <h3>{prizes.secondPrize}</h3>
+            <p>Second Prize range, alongside additional prizes across the hackathon domains.</p>
           </article>
         </>}
       </div>

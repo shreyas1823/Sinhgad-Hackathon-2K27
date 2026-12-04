@@ -93,12 +93,18 @@ export const schedule = {
 // Publish only after the organizers confirm every entry.
 export const prizes: {
   totalPool: string
+  totalPoolConfirmed: boolean
   firstPrize: string
+  secondPrize: string
+  domainPrizesNote: string
   published: boolean
   awards: { title: string; detail: string }[]
 } = {
-  totalPool: '₹1,25,000',
+  totalPool: '₹1,50,000',
+  totalPoolConfirmed: false,
   firstPrize: '₹75,000',
+  secondPrize: '₹30,000–₹40,000',
+  domainPrizesNote: 'Additional prizes are available across the hackathon domains.',
   published: false,
   awards: [],
 }
@@ -121,6 +127,6 @@ export const faqs: Faq[] = [
     link: { href: registration.round1Url.trim() || '#register', label: 'View registration details' },
   },
   { question: 'Are problem statements available?', answer: domains.length ? 'Five hackathon domains are published in the Tracks section. Participants may choose any problem statement within their selected domain.' : 'Problem statements are not currently published. They will appear in the Tracks section when announced.', link: { href: '#tracks', label: 'View tracks' } },
-  { question: 'Have prizes been announced?', answer: prizes.published && prizes.awards.length ? 'Confirmed prize details are available in the Prizes section.' : 'Prize details are not currently published. They will appear in the Prizes section when confirmed.', link: { href: '#prizes', label: 'View prizes' } },
+  { question: 'Have prizes been announced?', answer: `A ${prizes.totalPool} total prize pool is proposed (pending confirmation), featuring a ${prizes.firstPrize} First Prize, a ${prizes.secondPrize} Second Prize, and additional prizes across the hackathon domains.`, link: { href: '#prizes', label: 'View prizes' } },
   { question: 'Are sponsors confirmed?', answer: sponsors.length ? 'Confirmed organizations are listed in the Sponsors section.' : 'Sponsor details are not currently published. Confirmed organizations will appear in the Sponsors section.', link: { href: '#sponsors', label: 'View sponsors' } },
 ]
