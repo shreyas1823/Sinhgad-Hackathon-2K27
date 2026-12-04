@@ -267,19 +267,22 @@ function App() {
             .to('.story-core', { rotation: index * 32, scale: 1 + index * 0.12, duration: 0.8, ease: 'none' }, index - 0.2)
         })
       } else {
+        const panels = gsap.utils.toArray<HTMLElement>('.story-panel')
+        const lastPanel = panels[panels.length - 1]
         gsap.to('.story-core', {
-          rotation: 64,
-          scale: 1.14,
+          rotation: 96,
+          scale: 1.18,
           ease: 'none',
           scrollTrigger: {
             trigger: '.story',
-            start: 'top 80%',
-            end: 'bottom 25%',
+            start: 'top 65%',
+            endTrigger: lastPanel ?? '.story',
+            end: lastPanel ? 'bottom 45%' : 'bottom 20%',
             scrub: 0.7,
             invalidateOnRefresh: true,
           },
         })
-        gsap.utils.toArray<HTMLElement>('.story-panel').forEach((panel) => {
+        panels.forEach((panel) => {
           gsap.from(panel, {
             opacity: 0,
             y: 22,
