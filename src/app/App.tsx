@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { ArrowDownRight, ArrowUpRight, ArrowUp, Menu, X, Volume2, VolumeX } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ArrowUp, Mail, Menu, X, Volume2, VolumeX } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -351,7 +351,53 @@ function App() {
       <FaqSection />
       <RegistrationSection />
     </main>
-    <footer className="site-footer"><div><a href="#home" className="brand">Sinhgad <span>Hackathon</span> 2K27<small>{event.college}</small></a><p>{event.name}</p></div><nav aria-label="Footer navigation">{navigation.map(({ label, href }) => <a href={href} key={href}>{label}</a>)}<a href={event.websiteUrl} target="_blank" rel="noopener noreferrer">Official Website <ArrowUpRight className="footer-icon" size={13} aria-hidden="true" /></a><a href={registerHref} {...externalRegisterProps}>Register Now <ArrowUpRight className="footer-icon" size={13} aria-hidden="true" /></a></nav><div className="footer-bottom"><span>© 2027 {event.college}</span><a href="#home">Back to top <ArrowUp className="footer-icon" size={12} aria-hidden="true" /></a></div><p className="footer-attribution">3D model <a href="https://sketchfab.com/3d-models/energy-3d999ee4743744fcb5feea9f8c8893ad" target="_blank" rel="noopener noreferrer">&ldquo;Energy&rdquo;</a> by re1monsen (Gerardo Justel), sourced from Sketchfab, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC Attribution (CC BY)</a>, adapted for this website&rsquo;s runtime presentation.</p></footer>
+    <footer className="site-footer">
+      <div><a href="#home" className="brand">Sinhgad <span>Hackathon</span> 2K27<small>{event.college}</small></a><p>{event.name}</p></div>
+      <nav aria-label="Footer navigation">{navigation.map(({ label, href }) => <a href={href} key={href}>{label}</a>)}<a href={event.websiteUrl} target="_blank" rel="noopener noreferrer">Official Website <ArrowUpRight className="footer-icon" size={13} aria-hidden="true" /></a><a href={registerHref} {...externalRegisterProps}>Register Now <ArrowUpRight className="footer-icon" size={13} aria-hidden="true" /></a></nav>
+      <div className="footer-connect" role="region" aria-label="Connect With Us">
+        <span className="footer-connect-label">Connect With Us</span>
+        <div className="footer-social-links">
+          <a
+            className="footer-social-link"
+            href="https://www.instagram.com/skn_cse?dmpr=MXdwOHhjdWRqdGpwOA=="
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow us on Instagram (opens in a new tab)"
+          >
+            <svg className="footer-social-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </svg>
+            <span>Instagram</span>
+          </a>
+          <a
+            className="footer-social-link"
+            href="https://www.linkedin.com/company/association-of-computer-science-and-engineering-students/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Connect with us on LinkedIn (opens in a new tab)"
+          >
+            <svg className="footer-social-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+              <rect width="4" height="12" x="2" y="9" />
+              <circle cx="4" cy="4" r="2" />
+            </svg>
+            <span>LinkedIn</span>
+          </a>
+          <a
+            className="footer-social-link"
+            href="mailto:Sinhgadhackathon@gmail.com"
+            aria-label="Email Sinhgadhackathon@gmail.com"
+          >
+            <Mail className="footer-social-icon" size={16} aria-hidden="true" />
+            <span>Sinhgadhackathon@gmail.com</span>
+          </a>
+        </div>
+      </div>
+      <div className="footer-bottom"><span>© 2027 {event.college}</span><a href="#home">Back to top <ArrowUp className="footer-icon" size={12} aria-hidden="true" /></a></div>
+      <p className="footer-attribution">3D model <a href="https://sketchfab.com/3d-models/energy-3d999ee4743744fcb5feea9f8c8893ad" target="_blank" rel="noopener noreferrer">&ldquo;Energy&rdquo;</a> by re1monsen (Gerardo Justel), sourced from Sketchfab, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC Attribution (CC BY)</a>, adapted for this website&rsquo;s runtime presentation.</p>
+    </footer>
   </div>
 }
 
