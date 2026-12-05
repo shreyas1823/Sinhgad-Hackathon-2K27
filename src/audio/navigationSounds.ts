@@ -42,8 +42,8 @@ export const navigationSounds: Record<SoundPreset, { label: string; description:
   hybridGlass: {
     label: 'D — Hybrid glass tactility', description: 'Approved production navbar hover sound',
     voices: [
-      { pitchHz: 560, endPitchHz: 390, attackSeconds: 0.007, durationSeconds: 0.11, volume: 0.017 },
-      { pitchHz: 890, endPitchHz: 740, attackSeconds: 0.012, durationSeconds: 0.18, volume: 0.006, delaySeconds: 0.012 },
+      { pitchHz: 560, endPitchHz: 390, attackSeconds: 0.007, durationSeconds: 0.11, volume: 0.048 },
+      { pitchHz: 890, endPitchHz: 740, attackSeconds: 0.012, durationSeconds: 0.18, volume: 0.016, delaySeconds: 0.012 },
     ],
   },
   hybridAtmosphere: {
