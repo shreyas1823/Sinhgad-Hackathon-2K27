@@ -94,19 +94,29 @@ export const schedule = {
 // Publish only after the organizers confirm every entry.
 export const prizes: {
   totalPool: string
+  totalPoolAmount: number
   totalPoolConfirmed: boolean
   firstPrize: string
+  firstPrizeAmount: number
+  firstPrizeShare: number
   secondPrize: string
+  secondPrizeAmount: number
+  secondPrizeShare: number
   domainPrizesNote: string
   published: boolean
   awards: { title: string; detail: string }[]
 } = {
-  totalPool: '₹1,50,000',
-  totalPoolConfirmed: false,
+  totalPool: '₹1,10,000',
+  totalPoolAmount: 110000,
+  totalPoolConfirmed: true,
   firstPrize: '₹75,000',
-  secondPrize: '₹30,000',
-  domainPrizesNote: 'Additional prizes are available across the hackathon domains.',
-  published: false,
+  firstPrizeAmount: 75000,
+  firstPrizeShare: 68.18,
+  secondPrize: '₹35,000',
+  secondPrizeAmount: 35000,
+  secondPrizeShare: 31.82,
+  domainPrizesNote: 'Compete in your chosen hackathon domain for additional prizes. Details will be announced.',
+  published: true,
   awards: [],
 }
 export const sponsors: { name: string; logo?: string; url?: string }[] = []
@@ -128,6 +138,6 @@ export const faqs: Faq[] = [
     link: { href: registration.round1Url.trim() || '#register', label: registration.round1Url.trim() ? 'Open registration form' : 'View registration details' },
   },
   { question: 'Are problem statements available?', answer: domains.length ? 'Five hackathon domains are published in the Tracks section. Participants may choose any problem statement within their selected domain.' : 'Problem statements are not currently published. They will appear in the Tracks section when announced.', link: { href: '#tracks', label: 'View tracks' } },
-  { question: 'Have prizes been announced?', answer: `A ${prizes.totalPool} total prize pool is proposed (pending confirmation), featuring a ${prizes.firstPrize} First Prize, a ${prizes.secondPrize} Second Prize, and additional prizes across the hackathon domains.`, link: { href: '#prizes', label: 'View prizes' } },
+  { question: 'Have prizes been announced?', answer: `The ${prizes.totalPool} main prize pool is confirmed, featuring a ${prizes.firstPrize} First Prize and a ${prizes.secondPrize} Second Prize. Additional domain-wise prizes exist separately, with details to be announced.`, link: { href: '#prizes', label: 'View prizes' } },
   { question: 'Are sponsors confirmed?', answer: sponsors.length ? 'Confirmed organizations are listed in the Sponsors section.' : 'Sponsor details are not currently published. Confirmed organizations will appear in the Sponsors section.', link: { href: '#sponsors', label: 'View sponsors' } },
 ]
