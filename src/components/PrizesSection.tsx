@@ -101,7 +101,7 @@ export default function PrizesSection() {
           <article className="prize-support-card prize-reveal">
             <span className="prize-card-index">02 / SECOND PRIZE</span>
             <h3>{prizes.secondPrize}</h3>
-            <p>Second Prize range, alongside additional prizes across the hackathon domains.</p>
+            <p>Fixed {prizes.secondPrize} Second Prize award, alongside additional prizes across the hackathon domains.</p>
           </article>
         </>}
       </div>

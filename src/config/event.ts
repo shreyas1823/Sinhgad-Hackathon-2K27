@@ -7,16 +7,17 @@ export const event = {
   dateConfirmed: true,
   time: '10:00 AM',
   venue: 'Pandharpur',
-  fee: 'Free (Round 1) · ₹350 / person (Round 2)',
+  fee: 'Free (Round 1) · ₹400 / person (Round 2)',
   teamSize: '4–6 members',
-  registrationCloses: '25 January 2027',
+  registrationCloses: '17 January 2027',
   registrationUrl: '',
+  websiteUrl: 'https://hackathon.sknscoe.ac.in/',
 } as const
 
 export const registration = {
   round1Url: 'https://events.happenium.com/events/32/register' as string,
   round1: {
-    dates: '5 December 2026 – 25 January 2027',
+    dates: '5 December 2026 – 17 January 2027',
     fee: 'Free',
     teamSize: '4–6 members',
     summary: 'Registration and PPT/PPTX submission happen through one form. Teams choose a problem statement from organizer-provided domains and submit their proposed solution, explanation, and thought process.',
@@ -28,7 +29,7 @@ export const registration = {
   round2: {
     dates: '26–27 February 2027',
     format: '24-hour physical campus hackathon',
-    fee: '₹350 per person (paid during Round 2 registration)',
+    fee: '₹400 per person (paid during Round 2 registration)',
     summary: 'Only qualified teams participate, executing the same problem statement selected in Round 1. Certificates are awarded to qualified teams who physically attend Round 2.',
   },
 } as const
@@ -72,10 +73,10 @@ export const tracks: Record<'round1' | 'round2', ProblemStatement[]> = {
 }
 // Organizers publish Round 2 explicitly. The calendar never changes this flag.
 export const schedule = {
-  round2Published: false,
+  round2Published: true,
   round1: {
     title: 'Round 1 · Online round',
-    date: '5 December 2026 – 25 January 2027',
+    date: '5 December 2026 – 17 January 2027',
     location: 'Online participation',
     steps: ['Problem statements and submissions', 'Evaluation of submissions'],
   },
@@ -87,7 +88,7 @@ export const schedule = {
     title: 'Round 2 · On-site hackathon',
     date: event.date,
     location: event.venue,
-    description: 'The detailed on-site programme will be shared by the organizers.',
+    description: '24-hour physical campus hackathon for qualified teams. Detailed on-site programme information will be shared later by the organizers.',
   },
 } as const
 // Publish only after the organizers confirm every entry.
@@ -103,7 +104,7 @@ export const prizes: {
   totalPool: '₹1,50,000',
   totalPoolConfirmed: false,
   firstPrize: '₹75,000',
-  secondPrize: '₹30,000–₹40,000',
+  secondPrize: '₹30,000',
   domainPrizesNote: 'Additional prizes are available across the hackathon domains.',
   published: false,
   awards: [],
@@ -114,7 +115,7 @@ type Faq = { question: string; answer: string; link?: { href: string; label: str
 
 export const faqs: Faq[] = [
   { question: 'When and where is the hackathon?', answer: `Round 1 (online) runs from ${registration.round1.dates}. Round 2 (24-hour physical campus hackathon) takes place on ${registration.round2.dates} in ${event.venue} for qualified teams.` },
-  { question: 'Is there a registration fee?', answer: 'Round 1 registration is free. Qualified teams advancing to Round 2 pay ₹350 per person during Round 2 registration.' },
+  { question: 'Is there a registration fee?', answer: 'Round 1 registration is free. Qualified teams advancing to Round 2 pay ₹400 per person during Round 2 registration.' },
   { question: 'What is the team size?', answer: `Teams must have ${registration.round1.teamSize} (minimum 4, maximum 6 members).` },
   {
     question: 'How can I register?',
@@ -124,7 +125,7 @@ export const faqs: Faq[] = [
   {
     question: 'What is the registration timeline?',
     answer: `Round 1 runs from ${registration.round1.dates}. Results are expected in the first week of February 2027.`,
-    link: { href: registration.round1Url.trim() || '#register', label: 'View registration details' },
+    link: { href: registration.round1Url.trim() || '#register', label: registration.round1Url.trim() ? 'Open registration form' : 'View registration details' },
   },
   { question: 'Are problem statements available?', answer: domains.length ? 'Five hackathon domains are published in the Tracks section. Participants may choose any problem statement within their selected domain.' : 'Problem statements are not currently published. They will appear in the Tracks section when announced.', link: { href: '#tracks', label: 'View tracks' } },
   { question: 'Have prizes been announced?', answer: `A ${prizes.totalPool} total prize pool is proposed (pending confirmation), featuring a ${prizes.firstPrize} First Prize, a ${prizes.secondPrize} Second Prize, and additional prizes across the hackathon domains.`, link: { href: '#prizes', label: 'View prizes' } },

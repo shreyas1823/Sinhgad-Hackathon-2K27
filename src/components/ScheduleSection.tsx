@@ -136,7 +136,7 @@ export default function ScheduleSection() {
     <div className="section-intro schedule-intro">
       <p className="section-label">Event schedule / 04</p>
       <h2 id="schedule-title">A timeline for <em>what’s next.</em></h2>
-      <p>Follow the journey from the online round to the on-site hackathon. Details are tentative until confirmed by the organizers.</p>
+      <p>Follow the journey from the online round to the 24-hour on-site hackathon. Round 1 and Round 2 dates are confirmed; results remain approximate and the detailed on-site programme will be shared later.</p>
     </div>
     <div className="schedule-timeline">
       <span className="schedule-line" aria-hidden="true"><span className="schedule-line-progress" /></span>
@@ -146,9 +146,9 @@ export default function ScheduleSection() {
         <article className="schedule-card">
           <div className="schedule-card-top">
             <span>01 / ONLINE ROUND</span>
-            <span className="schedule-status">
+            <span className="schedule-status schedule-status-published">
               <span className="schedule-status-dot" aria-hidden="true" />
-              TENTATIVE
+              CONFIRMED
             </span>
           </div>
           <h3>{schedule.round1.title}</h3>
@@ -171,7 +171,7 @@ export default function ScheduleSection() {
             <span>03 / ON-SITE HACKATHON</span>
             <span className="schedule-status schedule-status-published">
               <span className="schedule-status-dot" aria-hidden="true" />
-              PUBLISHED
+              CONFIRMED
             </span>
           </div>
           <h3>{schedule.round2.title}</h3>
