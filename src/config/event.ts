@@ -47,14 +47,41 @@ export const navigation = [
 export type HackathonDomain = {
   id: string
   name: string
+  image: string
+  imagePosition: string
 }
 
 export const domains: readonly HackathonDomain[] = [
-  { id: '01', name: 'AI & Intelligent Technologies' },
-  { id: '02', name: 'Digital Innovation & Security' },
-  { id: '03', name: 'Smart Solutions & Applications' },
-  { id: '04', name: 'Sustainability & Green Technology' },
-  { id: '05', name: 'IoT, Robotics & Hardware Innovation' },
+  {
+    id: '01',
+    name: 'AI & Intelligent Technologies',
+    image: '/images/domain-card-assets-webp/01-ai-intelligent-technologies.webp',
+    imagePosition: '50% 45%',
+  },
+  {
+    id: '02',
+    name: 'Digital Innovation & Security',
+    image: '/images/domain-card-assets-webp/02-digital-innovation-security.webp',
+    imagePosition: '50% 32%',
+  },
+  {
+    id: '03',
+    name: 'Smart Solutions & Applications',
+    image: '/images/domain-card-assets-webp/03-smart-solutions-applications.webp',
+    imagePosition: '50% 42%',
+  },
+  {
+    id: '04',
+    name: 'Sustainability & Green Technology',
+    image: '/images/domain-card-assets-webp/04-sustainability-green-technology.webp',
+    imagePosition: '50% 30%',
+  },
+  {
+    id: '05',
+    name: 'IoT, Robotics & Hardware Innovation',
+    image: '/images/domain-card-assets-webp/05-iot-robotics-hardware.webp',
+    imagePosition: '50% 36%',
+  },
 ] as const
 
 export type ProblemStatement = {

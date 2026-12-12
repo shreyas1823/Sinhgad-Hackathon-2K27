@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ComponentType, PointerEvent } from 'react'
-import { ArrowUpRight, BrainCircuit, Cpu, Layers, Leaf, ShieldCheck, X } from 'lucide-react'
+import type { ComponentType, KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react'
+import { ArrowUpRight, BrainCircuit, ChevronLeft, ChevronRight, Cpu, Layers, Leaf, ShieldCheck, X } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { domains, event, registration, tracks } from '../config/event'
 import type { HackathonDomain } from '../config/event'
-import TracksSculpture from './TracksSculpture'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -18,97 +17,141 @@ const DOMAIN_ICONS: Record<string, ComponentType<{ size?: number; 'aria-hidden'?
   '05': Cpu,
 }
 
-const DOMAIN_FILTER_LABELS: Record<string, string> = {
-  '01': '01 · AI & Intelligent Tech',
-  '02': '02 · Digital & Security',
-  '03': '03 · Smart Applications',
-  '04': '04 · Sustainability',
-  '05': '05 · IoT & Hardware',
+function getCircularOffset(index: number, activeIndex: number, total: number): number {
+  if (total <= 1) return 0
+  let offset = index - activeIndex
+  const half = total / 2
+  if (offset > half) offset -= total
+  if (offset < -half) offset += total
+  return offset
 }
 
-function SpotlightCard({
+function DeckDomainCard({
   domain,
-  featured,
+  offset,
+  total,
+  onSelect,
   onExplore,
 }: {
   domain: HackathonDomain
-  featured: boolean
+  offset: number
+  total: number
+  onSelect: () => void
   onExplore: (domain: HackathonDomain, trigger: HTMLButtonElement | null) => void
 }) {
   const card = useRef<HTMLElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const boundsRef = useRef<DOMRect | null>(null)
   const canTrackRef = useRef(false)
+  const [imageFailed, setImageFailed] = useState(false)
   const Icon = DOMAIN_ICONS[domain.id] ?? Layers
+  const isActive = offset === 0
+  const isNearActive = Math.abs(offset) <= 1
 
-  const onPointerEnter = (event: PointerEvent<HTMLElement>) => {
-    const canTrack = event.pointerType === 'mouse'
+  const onPointerEnter = (e: PointerEvent<HTMLElement>) => {
+    if (!isActive) return
+    const canTrack = e.pointerType === 'mouse'
       && window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches
     canTrackRef.current = canTrack
-    boundsRef.current = canTrack ? event.currentTarget.getBoundingClientRect() : null
+    boundsRef.current = canTrack ? e.currentTarget.getBoundingClientRect() : null
   }
 
-  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType !== 'mouse' || !canTrackRef.current) return
-    const bounds = boundsRef.current ?? event.currentTarget.getBoundingClientRect()
+  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+    if (!isActive || e.pointerType !== 'mouse' || !canTrackRef.current) return
+    const bounds = boundsRef.current ?? e.currentTarget.getBoundingClientRect()
     boundsRef.current = bounds
     if (!bounds.width || !bounds.height) return
-    const x = event.clientX - bounds.left
-    const y = event.clientY - bounds.top
-    const element = card.current
-    if (!element) return
-    element.style.setProperty('--spot-x', `${x}px`)
-    element.style.setProperty('--spot-y', `${y}px`)
-    element.style.setProperty('--tilt-x', `${((y / bounds.height) - .5) * -3}deg`)
-    element.style.setProperty('--tilt-y', `${((x / bounds.width) - .5) * 3}deg`)
+    const x = e.clientX - bounds.left
+    const y = e.clientY - bounds.top
+    const el = card.current
+    if (!el) return
+    el.style.setProperty('--spot-x', `${x}px`)
+    el.style.setProperty('--spot-y', `${y}px`)
   }
 
   const onPointerLeave = () => {
     boundsRef.current = null
     canTrackRef.current = false
-    card.current?.style.setProperty('--tilt-x', '0deg')
-    card.current?.style.setProperty('--tilt-y', '0deg')
   }
 
   return (
     <article
       ref={card}
-      className={`track-card track-card--domain${featured ? ' track-card--featured' : ''}`}
+      className={`track-deck-card${isActive ? ' is-active' : ''}`}
+      data-offset={offset}
+      aria-hidden={!isNearActive && total > 3 ? true : undefined}
       onPointerEnter={onPointerEnter}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
-      <div className="track-card-surface">
-        <div className="track-card-meta">
-          <span className="track-card-index">{domain.id} / DOMAIN</span>
+      <div className="track-deck-media" aria-hidden="true">
+        {!imageFailed ? (
+          <img
+            src={domain.image}
+            alt=""
+            style={{ objectPosition: domain.imagePosition }}
+            loading={isNearActive ? 'eager' : 'lazy'}
+            fetchPriority={isActive ? 'high' : 'auto'}
+            decoding="async"
+            draggable={false}
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <div className="track-deck-fallback">
+            <Icon size={64} aria-hidden />
+          </div>
+        )}
+        <div className="track-deck-scrim" />
+      </div>
+
+      <div className="track-deck-surface">
+        <div className="track-deck-top">
+          <div className="track-deck-badges">
+            <span className="track-card-index">{domain.id} / {String(domains.length).padStart(2, '0')}</span>
+            {isActive && (
+              <span className="track-card-status">
+                <span className="track-card-status-dot" aria-hidden="true" />
+                SELECTED
+              </span>
+            )}
+          </div>
           <span className="track-card-icon" aria-hidden="true">
             <Icon size={18} aria-hidden />
           </span>
         </div>
-        <div className="track-card-content">
+
+        <div className="track-deck-body">
           <h3>{domain.name}</h3>
           <p>Participants may choose any problem statement within this domain for Round 1 PPT/PPTX submission.</p>
-        </div>
-        {featured && (
-          <div className="tracks-sculpture-slot" aria-hidden="true">
-            <TracksSculpture />
+
+          <div className="track-deck-footer">
+            <ul aria-label="Domain participation details">
+              <li>{registration.round1.teamSize}</li>
+              <li>Round 1 · {registration.round1.fee}</li>
+            </ul>
+            {isActive && (
+              <button
+                ref={triggerRef}
+                type="button"
+                className="track-explore-btn"
+                onClick={() => onExplore(domain, triggerRef.current)}
+              >
+                Explore Scope <ArrowUpRight size={15} aria-hidden="true" />
+              </button>
+            )}
           </div>
-        )}
-        <div className="track-card-footer">
-          <ul aria-label="Domain participation details">
-            <li>{registration.round1.teamSize}</li>
-            <li>Round 1 · {registration.round1.fee}</li>
-          </ul>
-          <button
-            ref={triggerRef}
-            type="button"
-            className="track-explore-btn"
-            onClick={() => onExplore(domain, triggerRef.current)}
-          >
-            Explore Scope <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
         </div>
       </div>
+
+      {!isActive && (
+        <button
+          type="button"
+          className="track-deck-select-overlay"
+          aria-label={`Select domain ${domain.id}: ${domain.name}`}
+          tabIndex={isNearActive ? 0 : -1}
+          onClick={onSelect}
+        />
+      )}
     </article>
   )
 }
@@ -221,12 +264,56 @@ function DomainScopeModal({
 export default function TracksSection() {
   const section = useRef<HTMLElement>(null)
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null)
-  const [selectedFilter, setSelectedFilter] = useState<string>('all')
+  const swipeStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
   const [activeDomain, setActiveDomain] = useState<HackathonDomain | null>(null)
 
-  const visibleDomains = selectedFilter === 'all'
-    ? domains
-    : domains.filter((domain) => domain.id === selectedFilter)
+  const totalDomains = domains.length
+  const safeIndex = totalDomains > 0 ? activeIndex % totalDomains : 0
+  const currentDomain = domains[safeIndex] ?? domains[0]
+
+  const goPrev = () => {
+    if (totalDomains <= 1) return
+    setActiveIndex((prev) => (prev - 1 + totalDomains) % totalDomains)
+  }
+
+  const goNext = () => {
+    if (totalDomains <= 1) return
+    setActiveIndex((prev) => (prev + 1) % totalDomains)
+  }
+
+  const handleDeckKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (totalDomains <= 1) return
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      goPrev()
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      goNext()
+    }
+  }
+
+  const handleStagePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (totalDomains <= 1) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    swipeStartRef.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId }
+  }
+
+  const handleStagePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const start = swipeStartRef.current
+    swipeStartRef.current = null
+    if (!start || start.pointerId !== e.pointerId || totalDomains <= 1) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) goNext()
+      else goPrev()
+    }
+  }
+
+  const handleStagePointerCancel = () => {
+    swipeStartRef.current = null
+  }
 
   const handleExplore = (domain: HackathonDomain, trigger: HTMLButtonElement | null) => {
     lastTriggerRef.current = trigger
@@ -247,9 +334,9 @@ export default function TracksSection() {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const heading = root.querySelector<HTMLElement>('.announcement-heading')
-      const toolbar = root.querySelector<HTMLElement>('.tracks-toolbar')
-      const cards = gsap.utils.toArray<HTMLElement>('.track-card', root)
-      const targets = [heading, toolbar, ...cards].filter((el): el is HTMLElement => el !== null)
+      const count = root.querySelector<HTMLElement>('.tracks-count')
+      const deck = root.querySelector<HTMLElement>('.tracks-deck-region')
+      const targets = [heading, count, deck].filter((el): el is HTMLElement => el !== null)
       if (!targets.length) return
 
       const tl = gsap.timeline({
@@ -260,15 +347,9 @@ export default function TracksSection() {
         },
       })
 
-      if (heading) {
-        tl.from(heading, { opacity: 0, y: 18, immediateRender: false }, 0)
-      }
-      if (toolbar) {
-        tl.from(toolbar, { opacity: 0, y: 14, immediateRender: false }, .06)
-      }
-      if (cards.length) {
-        tl.from(cards, { opacity: 0, y: 22, stagger: .08, immediateRender: false }, .12)
-      }
+      if (heading) tl.from(heading, { opacity: 0, y: 18, immediateRender: false }, 0)
+      if (count) tl.from(count, { opacity: 0, y: 12, immediateRender: false }, .06)
+      if (deck) tl.from(deck, { opacity: 0, y: 24, immediateRender: false }, .1)
 
       ScrollTrigger.create({
         trigger: root,
@@ -296,44 +377,74 @@ export default function TracksSection() {
           <p className="announcement-subtitle">Participants may choose any problem statement within their selected domain.</p>
         </div>
 
-        <div className="tracks-toolbar">
-          <p className="tracks-count" aria-live="polite">
-            <span className="tracks-count-dot" aria-hidden="true" />
-            {String(visibleDomains.length).padStart(2, '0')} / {String(domains.length).padStart(2, '0')} {visibleDomains.length === 1 ? 'DOMAIN' : 'DOMAINS'}
+        <p className="tracks-count" aria-live="polite">
+          <span className="tracks-count-dot" aria-hidden="true" />
+          {currentDomain.id} / {String(totalDomains).padStart(2, '0')} · DOMAINS
+        </p>
+
+        <div
+          className="tracks-deck-region"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Hackathon innovation domains"
+          onKeyDown={handleDeckKeyDown}
+        >
+          <p className="sr-only" aria-live="polite">
+            Showing domain {currentDomain.id} of {String(totalDomains).padStart(2, '0')}: {currentDomain.name}
           </p>
-          <div className="tracks-filters" role="group" aria-label="Filter hackathon domains">
-            <button
-              type="button"
-              className={`tracks-filter-pill${selectedFilter === 'all' ? ' is-active' : ''}`}
-              aria-pressed={selectedFilter === 'all'}
-              onClick={() => setSelectedFilter('all')}
-            >
-              All Domains
-            </button>
-            {domains.map((domain) => (
-              <button
+
+          <div
+            className="tracks-deck-stage"
+            onPointerDown={handleStagePointerDown}
+            onPointerUp={handleStagePointerUp}
+            onPointerCancel={handleStagePointerCancel}
+          >
+            {domains.map((domain, index) => (
+              <DeckDomainCard
                 key={domain.id}
-                type="button"
-                className={`tracks-filter-pill${selectedFilter === domain.id ? ' is-active' : ''}`}
-                aria-pressed={selectedFilter === domain.id}
-                aria-label={`Filter to ${domain.name}`}
-                onClick={() => setSelectedFilter(domain.id)}
-              >
-                {DOMAIN_FILTER_LABELS[domain.id] ?? domain.name}
-              </button>
+                domain={domain}
+                offset={getCircularOffset(index, safeIndex, totalDomains)}
+                total={totalDomains}
+                onSelect={() => setActiveIndex(index)}
+                onExplore={handleExplore}
+              />
             ))}
           </div>
-        </div>
 
-        <div className={`tracks-grid${visibleDomains.length === 1 ? ' tracks-grid--single' : ''}`}>
-          {visibleDomains.map((domain, index) => (
-            <SpotlightCard
-              key={domain.id}
-              domain={domain}
-              featured={visibleDomains.length === 1 || (visibleDomains.length === 5 && index === 4)}
-              onExplore={handleExplore}
-            />
-          ))}
+          {totalDomains > 1 && (
+            <div className="tracks-deck-controls">
+              <button
+                type="button"
+                className="tracks-deck-arrow"
+                aria-label="Previous domain"
+                onClick={goPrev}
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+
+              <div className="tracks-deck-dots" role="group" aria-label="Choose a hackathon domain">
+                {domains.map((domain, index) => (
+                  <button
+                    key={domain.id}
+                    type="button"
+                    className={`tracks-deck-dot${index === safeIndex ? ' is-active' : ''}`}
+                    aria-label={`Domain ${domain.id}: ${domain.name}`}
+                    aria-pressed={index === safeIndex}
+                    onClick={() => setActiveIndex(index)}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className="tracks-deck-arrow"
+                aria-label="Next domain"
+                onClick={goNext}
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
