@@ -144,15 +144,42 @@ function App() {
     }
   }, { scope: root })
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-      if (visible) setActive(visible.target.id)
-    }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, 0.25, 0.5] })
-    navigation.forEach(({ href }) => { const section = document.querySelector(href); if (section) observer.observe(section) })
-    return () => { window.removeEventListener('scroll', onScroll); observer.disconnect() }
+    const trackedIds = [...navigation.map(({ href }) => href.slice(1)), 'register']
+    let rafId = 0
+
+    const updateScrollState = () => {
+      rafId = 0
+      setScrolled(window.scrollY > 24)
+
+      const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48
+      if (nearBottom) {
+        setActive((prev) => (prev === 'register' ? prev : 'register'))
+        return
+      }
+
+      const anchor = window.innerHeight * 0.35
+      let current = trackedIds[0] ?? 'home'
+      for (const id of trackedIds) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= anchor) {
+          current = id
+        }
+      }
+      setActive((prev) => (prev === current ? prev : current))
+    }
+
+    const scheduleUpdate = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateScrollState)
+    }
+
+    updateScrollState()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      if (rafId) cancelAnimationFrame(rafId)
+    }
   }, [])
   useEffect(() => {
     if (previousSection.current === active) return
@@ -220,7 +247,7 @@ function App() {
     if (!container) return
     const indicator = container.querySelector<HTMLElement>('.nav-indicator')
     const position = () => {
-      const target = navHover.current ?? container.querySelector<HTMLElement>('a[aria-current]')
+      const target = navHover.current ?? container.querySelector<HTMLElement>('a:not(.nav-register)[aria-current]')
       if (!target || !indicator || window.innerWidth <= 1100) {
         indicator?.classList.remove('is-visible')
         return
@@ -230,14 +257,20 @@ function App() {
       indicator.classList.add('is-visible')
     }
     position()
-    window.addEventListener('resize', position)
-    return () => window.removeEventListener('resize', position)
+    void document.fonts?.ready.then(position)
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(position) : null
+    resizeObserver?.observe(container)
+    window.addEventListener('resize', position, { passive: true })
+    return () => {
+      window.removeEventListener('resize', position)
+      resizeObserver?.disconnect()
+    }
   }, [active])
   const setNavHover = (target: HTMLElement | null) => {
     navHover.current = target
     const container = nav.current
     const indicator = container?.querySelector<HTMLElement>('.nav-indicator')
-    const selected = target ?? container?.querySelector<HTMLElement>('a[aria-current]')
+    const selected = target ?? container?.querySelector<HTMLElement>('a:not(.nav-register)[aria-current]')
     if (!indicator || !selected || window.innerWidth <= 1100) { indicator?.classList.remove('is-visible'); return }
     indicator.style.width = `${selected.offsetWidth + 18}px`
     indicator.style.transform = `translateX(${selected.offsetLeft - 9}px)`
@@ -311,7 +344,7 @@ function App() {
           const link = <a key={href} href={href} aria-current={active === href.slice(1) ? 'location' : undefined} onPointerEnter={(event) => { if (event.pointerType === 'mouse') { playSound(); setNavHover(event.currentTarget) } }} onClick={closeMenu}>{label}</a>
           return href === '#about' ? [link, <a key="event" className="compact-event-link" href="#event" onClick={closeMenu}>Event</a>] : [link]
         })}
-        <a className="nav-register magnetic-button" href={registerHref} {...externalRegisterProps} onPointerEnter={(event) => { if (event.pointerType === 'mouse') playSound() }} onClick={closeMenu}>Register Now <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <a className="nav-register magnetic-button" href={registerHref} aria-current={active === 'register' ? 'location' : undefined} {...externalRegisterProps} onPointerEnter={(event) => { if (event.pointerType === 'mouse') playSound() }} onClick={closeMenu}>Register Now <ArrowUpRight size={16} aria-hidden="true" /></a>
       </nav>
       <button className={`sound-toggle ${soundEnabled ? 'is-on' : ''}`} type="button" aria-label={`Turn navigation sound ${soundEnabled ? 'off' : 'on'}`} aria-pressed={soundEnabled} onClick={() => { void toggleSound() }}>{soundEnabled ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}<span className="sound-label">Sound {soundEnabled ? 'on' : 'off'}</span></button>
       <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-controls="primary-nav" aria-expanded={menuOpen} aria-haspopup="true" onClick={() => { if (menuOpen) closeMenu(); else setMenuOpen(true) }}>{menuOpen ? <X size={24} /> : <Menu size={24} />}</button>
