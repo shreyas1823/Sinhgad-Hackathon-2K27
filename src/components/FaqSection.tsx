@@ -4,7 +4,7 @@ import { faqs } from '../config/event'
 export default function FaqSection() {
   return <section className="faq-section section-wrap" id="faq" aria-labelledby="faq-title">
     <div className="section-intro faq-intro">
-      <p className="section-label">Questions / 08</p>
+      <p className="section-label">Questions / 07</p>
       <h2 id="faq-title">Good to <em>know.</em></h2>
       <p>The essentials, with updates as details are confirmed.</p>
     </div>

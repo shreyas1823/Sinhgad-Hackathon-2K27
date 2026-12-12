@@ -151,7 +151,7 @@ export default function PrizesSection() {
       <div className="prizes-grid-bg" aria-hidden="true" />
       <div className="prizes-shell">
         <div className="prizes-heading">
-          <p className="section-label">04 / PRIZE POOL</p>
+          <p className="section-label">Prize pool / 05</p>
           <h2 id="prizes-title">Prize <em>reveal.</em></h2>
           <p>Compete for {prizes.totalPool} in main prizes, with additional rewards across hackathon domains.</p>
         </div>
