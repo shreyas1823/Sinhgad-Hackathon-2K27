@@ -292,12 +292,33 @@ function App() {
       gsap.from('.passage-content', { y: 70, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.passage', start: 'top 80%', end: 'top 35%', scrub: 0.5 } })
       if (context.conditions?.desktop) {
         const panels = gsap.utils.toArray<HTMLElement>('.story-panel')
-        const timeline = gsap.timeline({ scrollTrigger: { trigger: '.story', start: 'top top', end: '+=145%', pin: true, scrub: 0.7, anticipatePin: 1 } })
+        const progressBars = gsap.utils.toArray<HTMLElement>('.story-progress span')
+        let activeStoryIndex = 0
+        const setActiveStoryBar = (nextIndex: number) => {
+          if (nextIndex === activeStoryIndex) return
+          activeStoryIndex = nextIndex
+          progressBars.forEach((bar, idx) => bar.classList.toggle('is-active', idx === nextIndex))
+        }
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: '.story',
+            start: 'top top',
+            end: '+=145%',
+            pin: true,
+            scrub: 0.7,
+            anticipatePin: 1,
+            onUpdate: (self) => {
+              const t = self.progress * (timeline.duration() || 1)
+              const nextIndex = t < 0.92 ? 0 : t < 1.92 ? 1 : 2
+              setActiveStoryBar(nextIndex)
+            },
+          },
+        })
         panels.forEach((panel, index) => {
           if (index === 0) return
-          timeline.to(panels[index - 1], { autoAlpha: 0, y: -45, duration: 0.45, ease: 'none' }, index - 0.25)
-            .fromTo(panel, { autoAlpha: 0, y: 65 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'none' }, index - 0.08)
-            .to('.story-core', { rotation: index * 32, scale: 1 + index * 0.12, duration: 0.8, ease: 'none' }, index - 0.2)
+          timeline.to(panels[index - 1], { autoAlpha: 0, y: -36, duration: 0.35, ease: 'power2.in' }, index - 0.45)
+            .fromTo(panel, { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, index - 0.05)
+            .to('.story-core', { rotation: index * 32, scale: 1 + index * 0.12, duration: 0.8, ease: 'none' }, index - 0.35)
         })
       } else {
         const panels = gsap.utils.toArray<HTMLElement>('.story-panel')
@@ -374,7 +395,7 @@ function App() {
         <div className="story-heading"><p className="section-label">The creative process <span> / 02</span></p><h2 id="story-title">From thought to form.</h2></div>
         <div className="story-core" aria-hidden="true"><div className="core-inner" /><div className="core-ring core-ring-one" /><div className="core-ring core-ring-two" /></div>
         <div className="story-panels">{story.map((item) => <article className="story-panel" key={item.number}><span className="story-number">{item.number} / 03</span><h3>{item.word}</h3><p>{item.detail}</p></article>)}</div>
-        <div className="story-progress" aria-hidden="true"><span /><span /><span /></div>
+        <div className="story-progress" aria-hidden="true"><span className="is-active" /><span /><span /></div>
       </section>
       <EnergySection />
       <TracksSection />

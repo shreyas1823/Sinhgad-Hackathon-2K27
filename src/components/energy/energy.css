@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding: clamp(104px, 10vw, 160px) clamp(24px, 7vw, 110px) clamp(100px, 9vw, 145px);
+  padding: clamp(76px, 7vw, 112px) clamp(24px, 7vw, 110px) clamp(72px, 6.5vw, 104px);
   background: radial-gradient(ellipse at 50% 45%, #101b39 0%, #080e20 43%, #060916 76%);
 }
 
@@ -18,7 +18,7 @@
   position: relative;
   z-index: 1;
   max-width: 740px;
-  margin: 0 auto clamp(50px, 8vw, 110px);
+  margin: 0 auto clamp(32px, 4.5vw, 64px);
   text-align: center;
 }
 
@@ -63,10 +63,10 @@
 .energy-scene {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 58%, transparent 100%);
-  mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 88% 92% at 50% 50%, #000 66%, transparent 99%);
+  mask-image: radial-gradient(ellipse 88% 92% at 50% 50%, #000 66%, transparent 99%);
 }
-.energy-presentation .energy-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: auto; padding: 30px; background: #080b12; }
+.energy-presentation .energy-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: auto; padding: 30px; background: transparent; }
 .energy-chapters { position: relative; z-index: 1; }
 .energy-chapter { min-height: 70svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 35%) minmax(0, 1fr); align-items: center; }
 .energy-chapter--left .energy-chapter-copy { grid-column: 1; }
@@ -130,7 +130,7 @@
   .energy-chapter { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: clamp(48px, 8vw, 85px); }
   .energy-chapter--right .energy-chapter-copy { grid-column: 2; }
   .energy-chapter-copy { width: min(100%, 355px); }
-  .energy-section--cinematic .energy-presentation { top: 9%; left: 0; width: 100%; height: 56%; transform: none; }
+  .energy-section--cinematic .energy-presentation { top: 6%; left: 0; width: 100%; height: 60%; transform: none; }
   .energy-section--cinematic .energy-chapter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; padding-block: 0 11svh; }
   .energy-section--cinematic .energy-chapter-copy { padding: 14px 16px; border-radius: 10px; background: rgba(6, 9, 22, .52); backdrop-filter: blur(8px); }
   .energy-section--cinematic .energy-progress { bottom: 2.5svh; }

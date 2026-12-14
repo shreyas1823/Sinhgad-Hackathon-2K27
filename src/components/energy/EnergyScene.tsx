@@ -80,8 +80,8 @@ const CHAPTERS: ChapterDef[] = [
     centre: 0.3,
     azimuth: -34,
     elevation: 22,
-    target: [3.2, 6.4, 0.2],
-    distance: 31,
+    target: [3.2, 7.5, 0.2],
+    distance: 33,
     fov: 36,
     handYaw: -0.08,
     handPitch: 0.04,
@@ -101,8 +101,8 @@ const CHAPTERS: ChapterDef[] = [
     centre: 0.5,
     azimuth: 16,
     elevation: 7,
-    target: [4.0, 10.2, 0.0],
-    distance: 20,
+    target: [4.0, 9.4, 0.0],
+    distance: 23,
     fov: 34,
     handYaw: 0.02,
     handPitch: -0.02,
@@ -120,10 +120,10 @@ const CHAPTERS: ChapterDef[] = [
   },
   {
     centre: 0.7,
-    azimuth: 64,
+    azimuth: 54,
     elevation: -8,
-    target: [3.0, 8.2, 0.2],
-    distance: 27,
+    target: [4.4, 8.7, 0.2],
+    distance: 30.5,
     fov: 37,
     handYaw: 0.1,
     handPitch: -0.04,
@@ -258,7 +258,9 @@ const _scratchOffset = new Vector3()
 
 function updateFramePose(out: FramePose, progress: number, aspect: number, reducedMotion: boolean, compact: boolean) {
   const isPortraitCompact = compact && aspect < 1
+  const isTabletContainer = compact && aspect >= 1
   const aspectScale = aspect < 1 ? Math.max(1, 0.98 / Math.max(aspect, 0.45)) : 1
+  const tabletScale = isTabletContainer ? 1.12 : 1
 
   if (reducedMotion) {
     out.target.set(isPortraitCompact ? 2.8 : 2.6, isPortraitCompact ? 7.0 : 5.0, 0)
@@ -312,7 +314,7 @@ function updateFramePose(out: FramePose, progress: number, aspect: number, reduc
     _scratchTgt.y += ch1Lift * 2.5
     _scratchPos.y += ch1Lift * 2.5
   }
-  const effectiveScale = MathUtils.lerp(aspectScale, Math.min(aspectScale, 1.32), closeBlend) * mobileFramingScale
+  const effectiveScale = MathUtils.lerp(aspectScale, Math.min(aspectScale, 1.32), closeBlend) * mobileFramingScale * tabletScale
   _scratchOffset.copy(_scratchPos).sub(_scratchTgt).multiplyScalar(effectiveScale)
 
   out.target.copy(_scratchTgt)
@@ -401,8 +403,8 @@ function ProceduralMoths({
       const tiltX = (rand(i * 5 + 1) - 0.5) * 0.7
       const tiltZ = (rand(i * 5 + 2) - 0.5) * 0.7
       list.push({
-        radius: 3.4 + rand(i * 4 + 1) * 5.6,
-        heightOffset: (rand(i * 4 + 2) - 0.5) * 6.4,
+        radius: 2.4 + rand(i * 4 + 1) * 3.4,
+        heightOffset: (rand(i * 4 + 2) - 0.5) * 4.6,
         speed: (0.45 + rand(i * 4 + 3) * 0.85) * (i % 2 === 0 ? 1 : -1),
         orbitPhase: rand(i * 4 + 4) * Math.PI * 2,
         cosTiltX: Math.cos(tiltX),
@@ -523,7 +525,7 @@ function ProceduralMoths({
     for (let i = 0; i < count; i++) {
       const s = seeds[i]
       const angle = s.orbitPhase + t * s.speed * (1 + energyPeak * 0.55)
-      const r = s.radius * (1 - energyPeak * 0.34 + releaseDispersal * 0.65)
+      const r = s.radius * (1 - energyPeak * 0.34 + releaseDispersal * 0.45)
       const localX = Math.cos(angle) * r
       const localZ = Math.sin(angle) * r
       const localY =
