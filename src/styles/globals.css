@@ -446,18 +446,72 @@ section[id] { scroll-margin-top: 78px; }
 .prize-bento-body {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
+  align-items: center;
+  gap: 24px 44px;
   margin-top: 22px;
 }
+.prize-domain-copy { min-width: 0; }
 .prize-bento-card h3 { font-family: var(--font-display); font-size: clamp(26px, 2.5vw, 36px); font-weight: 600; line-height: 1.15; letter-spacing: -.04em; color: #f5f7ff; }
-.prize-bento-card p { max-width: 54ch; margin-top: 10px; color: #b2c1dc; font-size: 15px; line-height: 1.65; }
-.prize-bento-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-top: 16px; border-top: 1px solid rgba(154, 175, 255, .15); color: #91a9d2; }
+.prize-bento-card p { max-width: 50ch; margin-top: 12px; color: #b2c1dc; font-size: 15px; line-height: 1.65; }
+.prize-domain-meta {
+  display: grid;
+  margin: 0;
+  padding: 6px 20px;
+  border: 1px solid rgba(154, 180, 255, .2);
+  border-radius: 12px;
+  background: rgba(9, 15, 36, .68);
+}
+.prize-domain-meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 13px 0;
+}
+.prize-domain-meta-row + .prize-domain-meta-row {
+  border-top: 1px solid rgba(154, 175, 255, .14);
+}
+.prize-domain-meta dt {
+  color: #8ea9d6;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.prize-domain-meta dd {
+  margin: 0;
+  color: #edf3ff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.prize-domain-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #c8bfff;
+}
+.prize-domain-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a98bff;
+  box-shadow: 0 0 10px rgba(169, 139, 255, .8);
+}
 .prize-bento-card--domain .prize-bento-surface {
   background: radial-gradient(ellipse at 92% 8%, rgba(144, 108, 255, .18), transparent 56%), linear-gradient(155deg, rgba(22, 28, 64, .95), rgba(10, 14, 34, .97));
+}
+@media (max-width: 959px) {
+  .prize-bento-body { grid-template-columns: 1fr; gap: 20px; }
+}
+@media (max-width: 480px) {
+  .prize-domain-meta { padding: 4px 16px; }
+  .prize-domain-meta-row { flex-direction: column; gap: 4px; padding: 12px 0; }
+  .prize-domain-meta dd { text-align: left; }
 }
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .prize-feature:hover, .prize-bento-card:hover { border-color: rgba(125, 185, 255, .5); box-shadow: 0 22px 55px rgba(2, 7, 23, .34); }
@@ -468,7 +522,6 @@ section[id] { scroll-margin-top: 78px; }
   .prize-feature-content { padding: 28px 0; }
   .prize-feature-orbit { right: -45%; width: 320px; }
   .prize-split-grid { grid-template-columns: 1fr; }
-  .prize-bento-footer { width: 100%; justify-content: space-between; }
 }
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .prize-feature, .prize-bento-card { transform: none !important; transition: none; }

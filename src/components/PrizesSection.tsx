@@ -273,14 +273,27 @@ export default function PrizesSection() {
                 </span>
               </div>
               <div className="prize-bento-body">
-                <div>
+                <div className="prize-domain-copy">
                   <h3>Additional Domain-wise Prizes</h3>
                   <p>{prizes.domainPrizesNote}</p>
                 </div>
-                <div className="prize-bento-footer">
-                  <span>OUTSIDE {prizes.totalPool} MAIN POOL</span>
-                  <span>TO BE ANNOUNCED</span>
-                </div>
+                <dl className="prize-domain-meta" aria-label="Domain-wise prize details">
+                  <div className="prize-domain-meta-row">
+                    <dt>Tracks</dt>
+                    <dd>05 Innovation Domains</dd>
+                  </div>
+                  <div className="prize-domain-meta-row">
+                    <dt>Allocation</dt>
+                    <dd>Outside {prizes.totalPool} Main Pool</dd>
+                  </div>
+                  <div className="prize-domain-meta-row">
+                    <dt>Schedule</dt>
+                    <dd className="prize-domain-status">
+                      <span className="prize-domain-status-dot" aria-hidden="true" />
+                      Details to be announced
+                    </dd>
+                  </div>
+                </dl>
               </div>
             </div>
           </PrizeSpotlightCard>
