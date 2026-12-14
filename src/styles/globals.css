@@ -689,29 +689,30 @@ html.custom-cursor-active, html.custom-cursor-active body, html.custom-cursor-ac
 .track-deck-card[data-offset="0"] {
   z-index: 5;
   opacity: 1;
-  transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  transform: translate3d(0, 0, 20px) rotateY(0deg) scale(1);
+  background: #060b1c;
   border-color: rgba(132, 198, 255, .52);
   box-shadow: 0 28px 72px rgba(2, 6, 22, .68), 0 0 38px rgba(88, 134, 255, .16);
 }
 .track-deck-card[data-offset="-1"] {
   z-index: 3;
-  opacity: .78;
-  transform: translate3d(-255px, 12px, -135px) rotateY(22deg) scale(.84);
+  opacity: .8;
+  transform: translate3d(-320px, 12px, -120px) rotateY(20deg) scale(.84);
 }
 .track-deck-card[data-offset="1"] {
   z-index: 3;
-  opacity: .78;
-  transform: translate3d(255px, 12px, -135px) rotateY(-22deg) scale(.84);
+  opacity: .8;
+  transform: translate3d(320px, 12px, -120px) rotateY(-20deg) scale(.84);
 }
 .track-deck-card[data-offset="-2"] {
   z-index: 1;
-  opacity: .4;
-  transform: translate3d(-435px, 24px, -260px) rotateY(33deg) scale(.68);
+  opacity: .42;
+  transform: translate3d(-505px, 24px, -240px) rotateY(30deg) scale(.68);
 }
 .track-deck-card[data-offset="2"] {
   z-index: 1;
-  opacity: .4;
-  transform: translate3d(435px, 24px, -260px) rotateY(-33deg) scale(.68);
+  opacity: .42;
+  transform: translate3d(505px, 24px, -240px) rotateY(-30deg) scale(.68);
 }
 .track-deck-media {
   position: absolute;
@@ -736,7 +737,10 @@ html.custom-cursor-active, html.custom-cursor-active body, html.custom-cursor-ac
 .track-deck-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(6, 10, 24, .34) 0%, rgba(6, 10, 24, .06) 36%, rgba(6, 10, 24, .74) 68%, rgba(5, 9, 22, .96) 100%);
+  background: linear-gradient(180deg, rgba(6, 10, 24, .34) 0%, rgba(6, 10, 24, .08) 36%, rgba(6, 10, 24, .78) 66%, rgba(5, 9, 22, .97) 100%);
+}
+.track-deck-card[data-domain="03"] .track-deck-scrim {
+  background: linear-gradient(180deg, rgba(5, 10, 24, .38) 0%, rgba(5, 10, 24, .18) 38%, rgba(4, 9, 24, .88) 62%, rgba(4, 8, 20, .99) 100%);
 }
 .track-deck-surface {
   position: relative;
@@ -790,6 +794,13 @@ html.custom-cursor-active, html.custom-cursor-active body, html.custom-cursor-ac
   line-height: 1.15;
   letter-spacing: -.04em;
   color: #f6f8ff;
+}
+.track-deck-card:not(.is-active) .track-deck-body h3 {
+  font-size: clamp(20px, 1.8vw, 24px);
+}
+.track-deck-card:not(.is-active) .track-deck-body p,
+.track-deck-card:not(.is-active) .track-deck-footer {
+  opacity: .42;
 }
 .track-deck-body p {
   margin-top: 10px;
@@ -908,7 +919,8 @@ html.custom-cursor-active, html.custom-cursor-active body, html.custom-cursor-ac
   z-index: 120;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 16px;
+  overscroll-behavior: contain;
   background: rgba(4, 8, 20, .78);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -916,9 +928,10 @@ html.custom-cursor-active, html.custom-cursor-active body, html.custom-cursor-ac
 .track-modal {
   position: relative;
   width: min(100%, 680px);
-  max-height: min(88svh, 760px);
+  max-height: calc(100svh - 32px);
   overflow-y: auto;
-  padding: clamp(24px, 3vw, 36px);
+  overscroll-behavior: contain;
+  padding: clamp(22px, 3vw, 36px);
   border: 1px solid rgba(154, 180, 255, .32);
   border-radius: 16px;
   background: linear-gradient(160deg, rgba(14, 24, 54, .97), rgba(7, 11, 24, .98));
@@ -1016,10 +1029,10 @@ html.custom-cursor-active, html.custom-cursor-active body, html.custom-cursor-ac
 @media (max-width: 1023px) {
   .tracks-deck-stage { height: 470px; }
   .track-deck-card { width: min(100%, 355px); height: 450px; }
-  .track-deck-card[data-offset="-1"] { transform: translate3d(-180px, 10px, -110px) rotateY(18deg) scale(.83); }
-  .track-deck-card[data-offset="1"] { transform: translate3d(180px, 10px, -110px) rotateY(-18deg) scale(.83); }
-  .track-deck-card[data-offset="-2"] { transform: translate3d(-295px, 18px, -210px) rotateY(26deg) scale(.66); opacity: .24; }
-  .track-deck-card[data-offset="2"] { transform: translate3d(295px, 18px, -210px) rotateY(-26deg) scale(.66); opacity: .24; }
+  .track-deck-card[data-offset="-1"] { transform: translate3d(-210px, 10px, -110px) rotateY(18deg) scale(.82); }
+  .track-deck-card[data-offset="1"] { transform: translate3d(210px, 10px, -110px) rotateY(-18deg) scale(.82); }
+  .track-deck-card[data-offset="-2"] { transform: translate3d(-315px, 18px, -210px) rotateY(26deg) scale(.64); opacity: .24; }
+  .track-deck-card[data-offset="2"] { transform: translate3d(315px, 18px, -210px) rotateY(-26deg) scale(.64); opacity: .24; }
 }
 @media (max-width: 699px) {
   .tracks-count { margin-top: 20px; }

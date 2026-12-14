@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { ComponentType, KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react'
 import { ArrowUpRight, BrainCircuit, ChevronLeft, ChevronRight, Cpu, Layers, Leaf, ShieldCheck, X } from 'lucide-react'
 import gsap from 'gsap'
@@ -79,6 +80,7 @@ function DeckDomainCard({
       ref={card}
       className={`track-deck-card${isActive ? ' is-active' : ''}`}
       data-offset={offset}
+      data-domain={domain.id}
       aria-hidden={!isNearActive && total > 3 ? true : undefined}
       onPointerEnter={onPointerEnter}
       onPointerMove={onPointerMove}
@@ -163,25 +165,96 @@ function DomainScopeModal({
   domain: HackathonDomain
   onClose: () => void
 }) {
+  const modalRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const hasRound1Url = Boolean(registration.round1Url.trim())
   const domainProblems = tracks.round1.filter((item) => item.category === domain.name)
 
   useEffect(() => {
     closeBtnRef.current?.focus({ preventScroll: true })
-    const previousOverflow = document.body.style.overflow
+    const previousBodyOverflow = document.body.style.overflow
+    const previousHtmlOverflow = document.documentElement.style.overflow
     document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+        return
+      }
+
+      const modal = modalRef.current
+      if (!modal) return
+
+      if (e.key === 'Tab') {
+        const focusable = Array.from(
+          modal.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true')
+
+        if (!focusable.length) {
+          e.preventDefault()
+          modal.focus({ preventScroll: true })
+          return
+        }
+
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        const active = document.activeElement as HTMLElement | null
+
+        if (e.shiftKey) {
+          if (!active || active === first || !modal.contains(active)) {
+            e.preventDefault()
+            last.focus({ preventScroll: true })
+          }
+        } else if (!active || active === last || !modal.contains(active)) {
+          e.preventDefault()
+          first.focus({ preventScroll: true })
+        }
+        return
+      }
+
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+
+      const active = document.activeElement as HTMLElement | null
+      const isTextControl = active instanceof HTMLInputElement
+        || active instanceof HTMLTextAreaElement
+        || active instanceof HTMLSelectElement
+        || Boolean(active?.isContentEditable)
+      if (isTextControl) return
+
+      const isButtonLike = active instanceof HTMLButtonElement || active?.getAttribute('role') === 'button'
+      if (e.key === ' ' && isButtonLike) return
+
+      const scrollKeys = ['PageDown', 'PageUp', 'Home', 'End', ' ']
+      if (!scrollKeys.includes(e.key)) return
+
+      e.preventDefault()
+      if (modal.scrollHeight <= modal.clientHeight) return
+
+      const step = Math.max(120, Math.round(modal.clientHeight * 0.85))
+      if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
+        modal.scrollBy({ top: step, behavior: 'auto' })
+      } else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
+        modal.scrollBy({ top: -step, behavior: 'auto' })
+      } else if (e.key === 'Home') {
+        modal.scrollTo({ top: 0, behavior: 'auto' })
+      } else if (e.key === 'End') {
+        modal.scrollTo({ top: modal.scrollHeight, behavior: 'auto' })
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = previousOverflow
+      document.body.style.overflow = previousBodyOverflow
+      document.documentElement.style.overflow = previousHtmlOverflow
     }
   }, [onClose])
 
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <div
       className="track-modal-backdrop"
       role="presentation"
@@ -190,10 +263,12 @@ function DomainScopeModal({
       }}
     >
       <div
+        ref={modalRef}
         className="track-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="track-modal-title"
+        tabIndex={-1}
       >
         <div className="track-modal-header">
           <span className="track-card-index">{domain.id} / HACKATHON DOMAIN</span>
@@ -257,7 +332,8 @@ function DomainScopeModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
