@@ -152,8 +152,8 @@ export default function PrizesSection() {
       <div className="prizes-shell">
         <div className="prizes-heading">
           <p className="section-label">Prize pool / 05</p>
-          <h2 id="prizes-title">Prize <em>reveal.</em></h2>
-          <p>Compete for {prizes.totalPool} in main prizes, with additional rewards across hackathon domains.</p>
+          <h2 id="prizes-title">{prizes.headlinePool} <em>in prizes.</em></h2>
+          <p>Compete for a combined {prizes.combinedTotalPool} prize allocation — {prizes.totalPool} in main finale prizes plus {prizes.domainTotalPool} in domain-wise rewards.</p>
         </div>
 
         <div className="prizes-bento">
@@ -279,18 +279,22 @@ export default function PrizesSection() {
                 </div>
                 <dl className="prize-domain-meta" aria-label="Domain-wise prize details">
                   <div className="prize-domain-meta-row">
+                    <dt>Per Domain</dt>
+                    <dd>{prizes.domainPrizePerTrack} per domain</dd>
+                  </div>
+                  <div className="prize-domain-meta-row">
                     <dt>Tracks</dt>
-                    <dd>05 Innovation Domains</dd>
+                    <dd>{String(prizes.domainPrizeCount).padStart(2, '0')} Innovation Domains</dd>
                   </div>
                   <div className="prize-domain-meta-row">
-                    <dt>Allocation</dt>
-                    <dd>Outside {prizes.totalPool} Main Pool</dd>
+                    <dt>Additional Pool</dt>
+                    <dd>{prizes.domainTotalPool} (Outside {prizes.totalPool} Main Pool)</dd>
                   </div>
                   <div className="prize-domain-meta-row">
-                    <dt>Schedule</dt>
+                    <dt>Combined Total</dt>
                     <dd className="prize-domain-status">
                       <span className="prize-domain-status-dot" aria-hidden="true" />
-                      Details to be announced
+                      {prizes.combinedTotalPool} ({prizes.totalPool} + {prizes.domainTotalPool})
                     </dd>
                   </div>
                 </dl>

@@ -120,6 +120,9 @@ export const schedule = {
 } as const
 // Publish only after the organizers confirm every entry.
 export const prizes: {
+  headlinePool: string
+  combinedTotalPool: string
+  combinedTotalPoolAmount: number
   totalPool: string
   totalPoolAmount: number
   totalPoolConfirmed: boolean
@@ -129,10 +132,18 @@ export const prizes: {
   secondPrize: string
   secondPrizeAmount: number
   secondPrizeShare: number
+  domainPrizePerTrack: string
+  domainPrizePerTrackAmount: number
+  domainPrizeCount: number
+  domainTotalPool: string
+  domainTotalPoolAmount: number
   domainPrizesNote: string
   published: boolean
   awards: { title: string; detail: string }[]
 } = {
+  headlinePool: '₹1.30 LAKH+',
+  combinedTotalPool: '₹1,35,000',
+  combinedTotalPoolAmount: 135000,
   totalPool: '₹1,10,000',
   totalPoolAmount: 110000,
   totalPoolConfirmed: true,
@@ -142,7 +153,12 @@ export const prizes: {
   secondPrize: '₹35,000',
   secondPrizeAmount: 35000,
   secondPrizeShare: 31.82,
-  domainPrizesNote: 'Compete in your chosen hackathon domain for additional prizes. Details will be announced.',
+  domainPrizePerTrack: '₹5,000',
+  domainPrizePerTrackAmount: 5000,
+  domainPrizeCount: 5,
+  domainTotalPool: '₹25,000',
+  domainTotalPoolAmount: 25000,
+  domainPrizesNote: '₹5,000 per domain across all 05 innovation domains — an additional ₹25,000 allocation outside the ₹1,10,000 main prize pool.',
   published: true,
   awards: [],
 }

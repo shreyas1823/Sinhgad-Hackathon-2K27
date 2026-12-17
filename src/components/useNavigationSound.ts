@@ -127,6 +127,7 @@ export function useNavigationSound() {
     const audio = getMedia(effect)
     if (!audio) return
     if (effect === 'section' && !audio.paused) return
+    audio.pause()
     audio.currentTime = 0
     void audio.play().catch(() => { /* Keep navigation usable if media is unavailable. */ })
   }, [getMedia])
@@ -156,7 +157,7 @@ export function useNavigationSound() {
     const audio = context.current
     if (!enabledRef.current || !audio || audio.state !== 'running') return
     const now = performance.now()
-    if (now - lastHover.current < HOVER_COOLDOWN_MS) return
+    if (now - lastHover.current < HOVER_COOLDOWN_MS || now - lastClick.current < HOVER_COOLDOWN_MS) return
     lastHover.current = now
     synthesizeNavigationSound(audio, preset)
   }, [preset])
